@@ -1,0 +1,218 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import Link from "next/link"
+import { Sidebar } from "@/components/sidebar"
+import { Header } from "@/components/header"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { X, Smartphone } from "lucide-react"
+import { PaytraeMeLinkCard } from "@/components/paytrae-me-link-card"
+
+type Row = {
+  id: string
+  amount: number
+  customer: string
+  createdAt: string
+  status: "Failed" | "Captured"
+}
+
+const DEMO: Row[] = [
+  {
+    id: "pay_RPiPxzkQmJWTKZ",
+    amount: 20000,
+    customer: "+91 9535 475154\nvoid@razorpay.com",
+    createdAt: "2025-10-05T13:21:00Z",
+    status: "Failed",
+  },
+  {
+    id: "pay_RP04xxFj6I2g57",
+    amount: 200,
+    customer: "+91 9535 475154\nvoid@razorpay.com",
+    createdAt: "2025-10-04T00:00:00Z",
+    status: "Captured",
+  },
+]
+
+export default function PaytraeMePage() {
+  const [status, setStatus] = useState<string>("all")
+  const [count, setCount] = useState<number>(25)
+  const [filters, setFilters] = useState({ paymentId: "", email: "" })
+
+  const filtered = useMemo(() => {
+    return DEMO.filter((r) => {
+      if (status !== "all" && r.status.toLowerCase() !== status) return false
+      if (filters.paymentId && !r.id.toLowerCase().includes(filters.paymentId.toLowerCase())) return false
+      if (filters.email && !r.customer.toLowerCase().includes(filters.email.toLowerCase())) return false
+      return true
+    }).slice(0, count)
+  }, [status, filters, count])
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText("https://paytrae.me/@aneeshprabhu")
+    } catch {}
+  }
+
+  async function handleShare() {
+    const url = "https://paytrae.me/@aneeshprabhu"
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "PayTrae.me", text: "Pay via my PayTrae.me link", url })
+      } catch {}
+    } else {
+      await handleCopy()
+    }
+  }
+
+  function clearFilters() {
+    setStatus("all")
+    setCount(25)
+    setFilters({ paymentId: "", email: "" })
+  }
+
+  return (
+    <div className="flex h-screen bg-background">
+      <Sidebar active="PayTrae.me Link" />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
+          <div className="flex items-center gap-2 text-foreground">
+            <Smartphone className="h-5 w-5" aria-hidden="true" />
+            <h1 className="text-lg font-semibold">PayTrae.me Link</h1>
+          </div>
+
+          {/* Top Charges banner */}
+          <div className="rounded-md border bg-card text-card-foreground shadow-sm">
+            <div className="flex items-center justify-between px-4 py-3 md:px-6">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className="h-6 w-20 bg-primary/90 rounded-l-sm" />
+                  <div className="absolute inset-y-0 right-[-10px] w-0 h-0 border-y-[12px] border-y-transparent border-l-[10px] border-l-primary/90" />
+                </div>
+                <span className="font-semibold">Charges</span>
+                <span className="text-sm text-muted-foreground">
+                  A reminder on how you’ll be charged for Paytrae.me transactions
+                </span>
+                <Link href="#" className="text-primary text-sm font-medium">
+                  View Pricing
+                </Link>
+              </div>
+              <button className="text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+                <span className="sr-only">Dismiss</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Promo panel */}
+          <PaytraeMeLinkCard username="aneeshprabhu" domain="paytrae.me" />
+
+          {/* Transactions summary and filters */}
+          <Card>
+            <CardContent className="pt-6 space-y-4">
+              <div className="flex items-center gap-6 text-sm">
+                <h3 className="text-base font-semibold">Transactions</h3>
+                <div className="flex items-center gap-6 text-muted-foreground">
+                  <span>
+                    Total Payments <span className="font-medium text-foreground">0</span>
+                  </span>
+                  <span>
+                    Total revenue <span className="font-medium text-foreground">₹ 2.00</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-[220px_180px_220px_120px_auto_auto] gap-3">
+                <Input
+                  placeholder="Payment Id"
+                  value={filters.paymentId}
+                  onChange={(e) => setFilters({ ...filters, paymentId: e.target.value })}
+                />
+                <Select value={status} onValueChange={setStatus}>
+                  <SelectTrigger className="bg-background">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="failed">Failed</SelectItem>
+                    <SelectItem value="captured">Captured</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  placeholder="Email"
+                  value={filters.email}
+                  onChange={(e) => setFilters({ ...filters, email: e.target.value })}
+                />
+                <Input
+                  type="number"
+                  min={1}
+                  value={count}
+                  onChange={(e) => setCount(Number(e.target.value || 1))}
+                  placeholder="Count"
+                />
+                <Button>Search</Button>
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear
+                </Button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Payment Id</TableHead>
+                      <TableHead className="text-right">Amount</TableHead>
+                      <TableHead>Customer</TableHead>
+                      <TableHead>Created At</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>
+                          <Link href="#" className="text-primary">
+                            {r.id}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-right">₹ {(r.amount / 100).toFixed(2)}</TableCell>
+                        <TableCell className="whitespace-pre-line">{r.customer}</TableCell>
+                        <TableCell>
+                          {new Date(r.createdAt).toLocaleDateString(undefined, {
+                            year: "numeric",
+                            month: "short",
+                            day: "2-digit",
+                          })}
+                        </TableCell>
+                        <TableCell>
+                          {r.status === "Failed" ? (
+                            <Badge variant="destructive">Failed</Badge>
+                          ) : (
+                            <Badge className="bg-emerald-500 text-white border-transparent">Captured</Badge>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {filtered.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground">
+                          No transactions found
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    </div>
+  )
+}

@@ -1,19 +1,45 @@
-"use client"
+"use client";
 
-import { Sidebar } from "@/components/sidebar"
-import { Header } from "@/components/header"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Input } from "@/components/ui/input"
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { Sidebar } from "@/components/sidebar";
+import { Header } from "@/components/header";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
+} from "@/components/ui/chart";
+import { useEffect, useState } from "react";
+
+export interface BalanceItem {
+  currencySymbol: string;
+  balance: number;
+}
+
+export interface BalanceResponse {
+  success: boolean;
+  balanceData: BalanceItem[];
+  errorCode?: number;
+  msg?: string;
+}
 
 const thisWeek = [
   { day: "Oct 02", value: 0 },
@@ -23,7 +49,7 @@ const thisWeek = [
   { day: "Oct 06", value: 0 },
   { day: "Oct 07", value: 0 },
   { day: "Oct 08", value: 0 },
-]
+];
 
 const lastWeek = [
   { day: "Oct 02", value: 0 },
@@ -33,9 +59,43 @@ const lastWeek = [
   { day: "Oct 06", value: 0 },
   { day: "Oct 07", value: 0 },
   { day: "Oct 08", value: 0 },
-]
+];
 
 export default function HomePage() {
+  const [balances, setBalances] = useState<BalanceItem[]>([]);
+
+  useEffect(() => {
+    async function fetchBalance() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/balance`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!res.ok) throw new Error("Failed to fetch user balance");
+
+        const data = await res.json();
+
+        if (data.success && Array.isArray(data.balanceData)) {
+          setBalances(data.balanceData);
+          console.log("Fetched balance data:", data.balanceData);
+        } else {
+          console.error("Invalid balance data:", data);
+        }
+      } catch (err) {
+        console.error("Error fetching user balance:", err);
+        setBalances([]); // reset to empty if error
+      }
+    }
+
+    fetchBalance();
+  }, []);
+
   return (
     <div className="flex h-screen bg-background">
       <Sidebar active="Home" />
@@ -43,7 +103,7 @@ export default function HomePage() {
         <Header />
         <main className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
-            <GreetingBanner />
+            <GreetingBanner balances={balances} />
 
             <PaymentsOverview />
 
@@ -52,15 +112,15 @@ export default function HomePage() {
         </main>
       </div>
     </div>
-  )
+  );
 }
 
-function GreetingBanner() {
+function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",
     day: "numeric",
-  })
+  });
 
   return (
     <div className="rounded-lg p-6 bg-primary text-primary-foreground">
@@ -72,7 +132,9 @@ function GreetingBanner() {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
         <Card className="bg-background text-foreground p-4">
           <div className="text-sm opacity-80">Current balance</div>
-          <div className="text-3xl font-semibold mt-1">₹ 0.00</div>
+          <div className="text-3xl font-semibold mt-1">
+            $ {balances[0]?.balance ?? 0}
+          </div>
         </Card>
         <Card className="bg-background text-foreground p-4 md:col-span-2">
           <div className="flex items-center justify-between">
@@ -80,8 +142,12 @@ function GreetingBanner() {
               <div className="text-sm opacity-80">Last settlement</div>
               <div className="mt-1">
                 <span className="text-xl font-semibold">₹ 1.95</span>
-                <span className="ml-2 text-green-600 font-medium">Processed</span>
-                <span className="ml-2 opacity-80">Deposited in your bank account on October 7</span>
+                <span className="ml-2 text-green-600 font-medium">
+                  Processed
+                </span>
+                <span className="ml-2 opacity-80">
+                  Deposited in your bank account on October 7
+                </span>
               </div>
             </div>
             <Button variant="secondary">View all settlements →</Button>
@@ -89,7 +155,7 @@ function GreetingBanner() {
         </Card>
       </div>
     </div>
-  )
+  );
 }
 
 function PaymentsOverview() {
@@ -120,7 +186,9 @@ function PaymentsOverview() {
             <span className="text-2xl font-semibold">₹ 2.00</span>
             <span className="text-red-600 text-sm">0%</span>
           </div>
-          <div className="text-sm opacity-80 mt-1">₹2.00 more than the week before</div>
+          <div className="text-sm opacity-80 mt-1">
+            ₹2.00 more than the week before
+          </div>
         </div>
         <div className="p-4 bg-muted/40">
           <div className="text-sm opacity-80">Refunds</div>
@@ -136,7 +204,10 @@ function PaymentsOverview() {
         <ChartContainer
           config={{
             thisWeek: { label: "This Week", color: "hsl(var(--primary))" },
-            lastWeek: { label: "Last Week", color: "hsl(var(--muted-foreground))" },
+            lastWeek: {
+              label: "Last Week",
+              color: "hsl(var(--muted-foreground))",
+            },
           }}
           className="h-[300px] w-full"
         >
@@ -175,8 +246,18 @@ function PaymentsOverview() {
                 align="left"
                 content={<ChartLegendContent />}
                 payload={[
-                  { value: "This Week", color: "hsl(var(--primary))", type: "square", dataKey: "thisWeek" },
-                  { value: "Last Week", color: "hsl(var(--muted-foreground))", type: "square", dataKey: "lastWeek" },
+                  {
+                    value: "This Week",
+                    color: "hsl(var(--primary))",
+                    type: "square",
+                    dataKey: "thisWeek",
+                  },
+                  {
+                    value: "Last Week",
+                    color: "hsl(var(--muted-foreground))",
+                    type: "square",
+                    dataKey: "lastWeek",
+                  },
                 ]}
               />
             </AreaChart>
@@ -190,7 +271,7 @@ function PaymentsOverview() {
         </div>
       </div>
     </Card>
-  )
+  );
 }
 
 function TopInsights() {
@@ -215,7 +296,12 @@ function TopInsights() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <InsightCard title="Payment count" value="1" deltaText="1 more than the week before" deltaTone="positive" />
+        <InsightCard
+          title="Payment count"
+          value="1"
+          deltaText="1 more than the week before"
+          deltaTone="positive"
+        />
         <InsightCard
           title="Payment failure count"
           value="1"
@@ -241,7 +327,7 @@ function TopInsights() {
         </div>
       </Card>
     </div>
-  )
+  );
 }
 
 function InsightCard({
@@ -250,13 +336,17 @@ function InsightCard({
   deltaText,
   deltaTone = "neutral",
 }: {
-  title: string
-  value: string
-  deltaText?: string
-  deltaTone?: "neutral" | "positive" | "negative"
+  title: string;
+  value: string;
+  deltaText?: string;
+  deltaTone?: "neutral" | "positive" | "negative";
 }) {
   const tone =
-    deltaTone === "positive" ? "text-green-600" : deltaTone === "negative" ? "text-red-600" : "text-muted-foreground"
+    deltaTone === "positive"
+      ? "text-green-600"
+      : deltaTone === "negative"
+      ? "text-red-600"
+      : "text-muted-foreground";
 
   return (
     <Card className="p-4">
@@ -265,12 +355,14 @@ function InsightCard({
       </div>
       <div className="text-sm text-muted-foreground">Last week</div>
       <div className="mt-4 text-3xl font-semibold">{value}</div>
-      {deltaText ? <div className={`mt-2 text-sm ${tone}`}>▲ {deltaText}</div> : null}
+      {deltaText ? (
+        <div className={`mt-2 text-sm ${tone}`}>▲ {deltaText}</div>
+      ) : null}
       <div className="mt-6">
         <Button variant="link" className="text-primary p-0 h-auto">
           View Details →
         </Button>
       </div>
     </Card>
-  )
+  );
 }

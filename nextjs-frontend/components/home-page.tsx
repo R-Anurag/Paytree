@@ -81,7 +81,11 @@ export default function HomePage() {
 
         const data = await res.json();
 
-        if (data.success && Array.isArray(data.balanceData)) {
+        // ✅ Adjust to actual API response structure
+        if (data.data && Array.isArray(data.data)) {
+          setBalances(data.data);
+          console.log("Fetched balance data:", data.data);
+        } else if (data.success && Array.isArray(data.balanceData)) {
           setBalances(data.balanceData);
           console.log("Fetched balance data:", data.balanceData);
         } else {
@@ -104,9 +108,7 @@ export default function HomePage() {
         <main className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
             <GreetingBanner balances={balances} />
-
             <PaymentsOverview />
-
             <TopInsights />
           </div>
         </main>
@@ -122,6 +124,11 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
     day: "numeric",
   });
 
+  // ✅ Extract USDT and USDC balances
+  const usdtBalance = balances.find(b => b.currencySymbol === "USDT")?.balance ?? 0;
+  const usdcBalance = balances.find(b => b.currencySymbol === "USDC")?.balance ?? 0;
+  const daiBalance = balances.find(b => b.currencySymbol === "DAI")?.balance ?? 0;
+
   return (
     <div className="rounded-lg p-6 bg-primary text-primary-foreground">
       <div className="text-center">
@@ -130,29 +137,45 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
       </div>
 
       <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        {/* ✅ USDT Card */}
         <Card className="bg-background text-foreground p-4">
-          <div className="text-sm opacity-80">Current balance</div>
+          <div className="text-sm opacity-80">USDT Balance</div>
           <div className="text-3xl font-semibold mt-1">
-            $ {balances[0]?.balance ?? 0}
+            $ {usdtBalance.toFixed(2)}
           </div>
         </Card>
-        <Card className="bg-background text-foreground p-4 md:col-span-2">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-sm opacity-80">Last settlement</div>
-              <div className="mt-1">
-                <span className="text-xl font-semibold">₹ 1.95</span>
-                <span className="ml-2 text-green-600 font-medium">
-                  Processed
-                </span>
-                <span className="ml-2 opacity-80">
-                  Deposited in your bank account on October 7
-                </span>
-              </div>
-            </div>
-            <Button variant="secondary">View all settlements →</Button>
+
+        {/* ✅ USDC Card */}
+        <Card className="bg-background text-foreground p-4">
+          <div className="text-sm opacity-80">USDC Balance</div>
+          <div className="text-3xl font-semibold mt-1">
+            $ {usdcBalance.toFixed(2)}
           </div>
         </Card>
+
+        {/* ✅ DAI Card */}
+        <Card className="bg-background text-foreground p-4">
+          <div className="text-sm opacity-80">DAI Balance</div>
+          <div className="text-3xl font-semibold mt-1">
+            $ {daiBalance.toFixed(2)}
+          </div>
+        </Card>
+
+         <Card className="bg-background text-foreground p-4 md:col-span-3 w-full">
+    <div className="flex items-center justify-between flex-wrap gap-2">
+      <div>
+        <div className="text-sm opacity-80">Last settlement</div>
+        <div className="mt-1">
+          <span className="text-xl font-semibold">₹ 1.95</span>
+          <span className="ml-2 text-green-600 font-medium">Processed</span>
+          <span className="ml-2 opacity-80">
+            Deposited in your bank account on October 7
+          </span>
+        </div>
+      </div>
+      <Button variant="secondary">View all settlements →</Button>
+    </div>
+  </Card>
       </div>
     </div>
   );

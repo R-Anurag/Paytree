@@ -68,7 +68,7 @@ export default function HomePage() {
     async function fetchBalance() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/balance`,
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/user/balance`,
           {
             method: "GET",
             headers: {

@@ -5,20 +5,18 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import userRoutes from "./routes/user.js";
-import authRoutes from "./routes/authRoutes.js"; // ✅ fixed path
-
+import authRoutes from "./routes/authRoutes.js";
+import transactionRoutes from "./routes/transactions.js";
 import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT middleware
 
 const PORT = process.env.PORT || 8080;
-const app = express();
 const isDev = process.env.NODE_ENV === "development";
+
+const app = express();
 
 // ✅ MongoDB connection
 mongoose
-  .connect(process.env.MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB connected successfully"))
   .catch((err) => console.error("❌ MongoDB connection failed:", err));
 
@@ -34,6 +32,7 @@ app.use(
 // ✅ Use routes
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes); // ✅ fixed route prefix (had .api.auth)
+app.use("/api/transactions", transactionRoutes);
 
 app.get("/api/dashboard", verifyToken, (req, res) => {
   res.json({ message: "Access granted", user: req.user });

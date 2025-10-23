@@ -1,57 +1,136 @@
-import axios from "axios";
-import crypto from "crypto";
+import Transaction from "../models/transactions.js";
 
 export const getTransactions = async (req, res) => {
   try {
-    const apiKey = process.env.API_KEY;
-    const apiSecret = process.env.API_SECRET;
+    // Extract query parameters
+    const {
+      page = 1,
+      rows = 20,
+      status,
+      network,
+      confirmationStatus,
+      search,
+      merchantOrderId,
+      customerEmail,
+      fromDate,
+      toDate,
+    } = req.query;
 
-    // Get pagination params from query (with defaults)
-    const page = req.query.page || "1";
-    const rows = req.query.rows || "20";
+    // Build filter object
+    const filter = {};
 
-    // Query Parameters
-    const params = { 
-      rows: rows, 
-      page: page 
-    };
-    const queryParams = new URLSearchParams(params).toString();
+    // Status filter
+    if (status && status !== "all") {
+      filter.status = status;
+    }
 
-    // Create the HMAC SHA-256 signature
-    const signature = crypto
-      .createHmac('sha256', apiSecret)
-      .update(JSON.stringify(params))
-      .digest('hex');
+    // Network filter (ETH, BSC only)
+    if (network && network !== "all") {
+      filter.network = network;
+    }
 
-    // Define headers
-    const headers = {
-      "X-TLP-APIKEY": apiKey,
-      "X-TLP-SIGNATURE": signature
-    };
-    
-    // Call Tylt API
-    const { data } = await axios.get(
-      `https://api.tylt.money/transactions/merchant/getPayinTransactionHistory?${queryParams}`, 
-      { headers }
-    );
+    // Confirmation status filter
+    if (confirmationStatus && confirmationStatus !== "all") {
+      filter.confirmationStatus = parseInt(confirmationStatus);
+    }
 
-    // ✅ Send back to client
-    return res.status(200).json({
+    // Merchant Order ID filter (referenceId in UI)
+    if (merchantOrderId) {
+      filter.merchantOrderId = { $regex: merchantOrderId, $options: "i" };
+    }
+
+    // Customer email filter
+    if (customerEmail) {
+      filter.customerEmail = { $regex: customerEmail, $options: "i" };
+    }
+
+    // Global search (searches across multiple fields)
+    if (search) {
+      filter.$or = [
+        { paymentId: { $regex: search, $options: "i" } },
+        { orderId: { $regex: search, $options: "i" } },
+        { transactionHash: { $regex: search, $options: "i" } },
+        { depositAddress: { $regex: search, $options: "i" } },
+        { fromAddress: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Date range filter
+    if (fromDate || toDate) {
+      filter.createdAt = {};
+      if (fromDate) {
+        filter.createdAt.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        // Include the entire day
+        const endDate = new Date(toDate);
+        endDate.setHours(23, 59, 59, 999);
+        filter.createdAt.$lte = endDate;
+      }
+    }
+
+    // Pagination
+    const pageNum = parseInt(page);
+    const rowsPerPage = parseInt(rows);
+    const skip = (pageNum - 1) * rowsPerPage;
+
+    // Execute query with pagination
+    const [transactions, totalRecords] = await Promise.all([
+      Transaction.find(filter)
+        .sort({ createdAt: -1 }) // Most recent first
+        .skip(skip)
+        .limit(rowsPerPage)
+        .lean(),
+      Transaction.countDocuments(filter),
+    ]);
+
+    // Calculate stats (independent of filters for dashboard cards)
+    const stats = await Transaction.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalAmount: {
+            $sum: { $toDouble: "$baseAmount" },
+          },
+          completedCount: {
+            $sum: { $cond: [{ $eq: ["$status", "Completed"] }, 1, 0] },
+          },
+          pendingCount: {
+            $sum: { $cond: [{ $eq: ["$status", "Pending"] }, 1, 0] },
+          },
+          expiredCount: {
+            $sum: { $cond: [{ $eq: ["$status", "Expired"] }, 1, 0] },
+          },
+        },
+      },
+    ]);
+
+    // Calculate pagination metadata
+    const totalPages = Math.ceil(totalRecords / rowsPerPage);
+
+    // Format response
+    res.status(200).json({
       success: true,
-      transactionsData: data.data || [],
-      totalCount: data.totalCount || 0,
-      currentPage: parseInt(page),
-      rowsPerPage: parseInt(rows),
-      errorCode: data.errorCode,
-      msg: data.msg,
+      data: transactions,
+      pagination: {
+        currentPage: pageNum,
+        totalPages,
+        totalRecords,
+        rowsPerPage,
+      },
+      stats: stats[0] || {
+        totalAmount: 0,
+        completedCount: 0,
+        pendingCount: 0,
+        expiredCount: 0,
+      },
     });
   } catch (error) {
-    console.error("❌ Error fetching transactions:", error);
-
-    return res.status(500).json({
+    console.error("Error fetching transactions:", error);
+    res.status(500).json({
       success: false,
       message: "Failed to fetch transactions",
-      error: error.response ? error.response.data : error.message,
+      error: error.message,
     });
   }
 };

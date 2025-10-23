@@ -1,6 +1,81 @@
 import axios from "axios";
 import crypto from "crypto";
 
+export const createPayInRequest = async (req, res) => {
+  try {
+    // Load credentials
+    const apiKey = process.env.API_KEY;
+    const apiSecret = process.env.API_SECRET;
+
+    // Gather request parameters
+    const {
+      merchantOrderId = `order-${Date.now()}`,
+      baseAmount = "1",
+      baseCurrency = "USDT",
+      settledCurrency = "USDT",
+      networkSymbol = "BSC",
+      callBackUrl = "https://www.test.com/callback",
+      customerName = "TradingLeagues",
+      comments = "Description testing",
+    } = req.body;
+
+    const requestBody = {
+      merchantOrderId,
+      baseAmount,
+      baseCurrency,
+      settledCurrency,
+      networkSymbol,
+      callBackUrl,
+      customerName,
+      comments,
+    };
+
+    // Create compact JSON string for signature generation
+    const rawPayload = JSON.stringify(requestBody);
+
+    // Generate HMAC SHA-256 signature
+    const signature = crypto
+      .createHmac("sha256", apiSecret)
+      .update(rawPayload)
+      .digest("hex");
+
+    // Configure headers
+    const headers = {
+      "Content-Type": "application/json",
+      "X-TLP-APIKEY": apiKey,
+      "X-TLP-SIGNATURE": signature,
+    };
+
+    // Perform POST request
+    const response = await axios.post(
+      "https://api.tylt.money/transactions/merchant/createPayinRequest",
+      rawPayload,
+      { headers }
+    );
+
+    const data = response.data;
+
+    // Log result for debugging
+    console.log("Tylt Pay-In Created:", data);
+
+    // Respond to client with useful info
+    return res.status(200).json({
+      success: true,
+      message: "Pay-In Request created successfully",
+      paymentPage: data?.data?.paymentURL,
+      orderDetails: data?.data,
+    });
+  } catch (error) {
+    console.error("❌ Error Creating Pay-In Request:", error.response ? error.response.data : error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create Pay-In Request",
+      error: error.response ? error.response.data : error.message,
+    });
+  }
+};
+
 export const getPayInTransactionInformation = async (req, res) => {
   try {
     const apiKey = process.env.API_KEY;

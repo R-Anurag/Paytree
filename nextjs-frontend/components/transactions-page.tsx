@@ -1,3 +1,4 @@
+// transaction-page.tsx
 "use client";
 import { useEffect, useState } from "react";
 import { Sidebar } from "@/components/sidebar";
@@ -8,30 +9,27 @@ import { OrdersTable } from "@/components/orders-table";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface Transaction {
   orderId: string;
   merchantOrderId: string;
   baseAmount: number;
-  baseAmountReceived: number;
+  settledAmountRequested: number;
   baseCurrency: string;
   settledCurrency: string;
-  settledAmountRequested: number;
   network: string;
   depositAddress: string;
   status: string;
   createdAt: string;
   updatedAt: string;
   customerName: string;
+  customerEmail: string;
   comments: string;
-}
-
-interface ApiResponse {
-  success: boolean;
-  transactionsData: Transaction[];
-  totalCount?: number;
+  paymentId: string;
+  transactionHash: string;
+  confirmationStatus: number;
 }
 
 interface Stats {
@@ -61,28 +59,55 @@ export default function Dashboard() {
     underReviewDisputes: 0,
     failedCount: 0,
   });
-  const rowsPerPage = 20;
 
-  const fetchTransactions = async (currentPage: number) => {
+  // Filter states
+  const [timeRange, setTimeRange] = useState("today");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [networkFilter, setNetworkFilter] = useState("all");
+  const [searchBy, setSearchBy] = useState("order_id");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const rowsPerPage = 20;
+  const API_BASE = "http://localhost:8080/api";
+
+  const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const response = await fetch(
-        `http://localhost:8080/api/transactions?page=${currentPage}&rows=${rowsPerPage}`
-      );
-      
+
+      // Build query params
+      const params = new URLSearchParams({
+        page: page.toString(),
+        rows: rowsPerPage.toString(),
+        timeRange,
+      });
+
+      if (statusFilter !== "all") params.append("status", statusFilter);
+      if (networkFilter !== "all") params.append("network", networkFilter);
+      if (searchTerm) {
+        if (searchBy === "order_id") {
+          params.append("merchantOrderId", searchTerm);
+        } else if (searchBy === "amount") {
+          params.append("search", searchTerm);
+        }
+      }
+
+      const response = await fetch(`${API_BASE}/transactions?${params.toString()}`);
+
       if (!response.ok) {
         throw new Error("Failed to fetch transactions");
       }
 
-      const data: ApiResponse = await response.json();
-      
+      const data = await response.json();
+      console.log("Fetched transactions data:", data);
+
       if (data.success) {
         setTransactions(data.transactionsData);
-        setTotalCount(data.totalCount || data.transactionsData.length);
-        calculateStats(data.transactionsData);
-        toast.success("Transactions loaded successfully");
+        setTotalCount(data.totalCount);
+        if (data.stats) {
+          setStats(data.stats);
+        }
       } else {
-        throw new Error("API returned unsuccessful response");
+        throw new Error(data.message || "API returned unsuccessful response");
       }
     } catch (error) {
       console.error("Error fetching transactions:", error);
@@ -93,42 +118,25 @@ export default function Dashboard() {
     }
   };
 
-  const calculateStats = (txns: Transaction[]) => {
-    const newStats: Stats = {
-      collectedAmount: 0,
-      capturedCount: 0,
-      refundAmount: 0,
-      refundCount: 0,
-      disputeAmount: 0,
-      openDisputes: 0,
-      underReviewDisputes: 0,
-      failedCount: 0,
-    };
+  useEffect(() => {
+    if (activeTab === "payments") {
+      fetchTransactions();
+    }
+  }, [page, activeTab]);
 
-    txns.forEach((txn) => {
-      if (txn.status.toLowerCase() === "completed" || txn.status.toLowerCase() === "success") {
-        newStats.collectedAmount += txn.settledAmountRequested;
-        newStats.capturedCount++;
-      } else if (txn.status.toLowerCase() === "failed" || txn.status.toLowerCase() === "expired") {
-        newStats.failedCount++;
-      }
-    });
-
-    setStats(newStats);
+  const handleSearch = () => {
+    setPage(1);
+    fetchTransactions();
   };
 
-  useEffect(() => {
-    fetchTransactions(page);
-  }, [page]);
-
-  if (loading) {
+  if (loading && transactions.length === 0) {
     return (
       <div className="flex h-screen bg-background">
         <Sidebar active="Home" />
         <div className="flex-1 flex flex-col">
           <Header />
           <div className="flex-1 flex items-center justify-center">
-            <p className="text-muted-foreground">Loading dashboard...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         </div>
       </div>
@@ -148,10 +156,16 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <h2 className="text-lg font-medium text-foreground">Overview</h2>
-                <Button variant="ghost" size="sm" className="gap-1.5">
-                  Today
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
+                <Select value={timeRange} onValueChange={setTimeRange}>
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="today">Today</SelectItem>
+                    <SelectItem value="7days">Last 7 days</SelectItem>
+                    <SelectItem value="30days">Last 30 days</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <Button variant="link" className="text-primary">
                 Documentation →
@@ -188,9 +202,9 @@ export default function Dashboard() {
 
             {/* Filters Section */}
             <div className="flex flex-wrap gap-3 items-center">
-              <Select defaultValue="today">
+              <Select value={timeRange} onValueChange={setTimeRange}>
                 <SelectTrigger className="w-[140px] bg-secondary">
-                  <SelectValue placeholder="Time range" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="today">Today</SelectItem>
@@ -199,31 +213,31 @@ export default function Dashboard() {
                 </SelectContent>
               </Select>
 
-              <Select defaultValue="all">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-[140px] bg-secondary">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Status: All</SelectItem>
-                  <SelectItem value="captured">Captured</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="expired">Expired</SelectItem>
                 </SelectContent>
               </Select>
 
-              <Select defaultValue="all">
+              <Select value={networkFilter} onValueChange={setNetworkFilter}>
                 <SelectTrigger className="w-[140px] bg-secondary">
-                  <SelectValue placeholder="Wallet" />
+                  <SelectValue placeholder="Network" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Wallet: All</SelectItem>
+                  <SelectItem value="all">Network: All</SelectItem>
                   <SelectItem value="eth">ETH</SelectItem>
                   <SelectItem value="bsc">BSC</SelectItem>
                 </SelectContent>
               </Select>
 
               <div className="flex-1 flex gap-2 min-w-[300px]">
-                <Select defaultValue="order_id">
+                <Select value={searchBy} onValueChange={setSearchBy}>
                   <SelectTrigger className="w-[140px]">
                     <SelectValue placeholder="Search by" />
                   </SelectTrigger>
@@ -233,9 +247,20 @@ export default function Dashboard() {
                   </SelectContent>
                 </Select>
                 <div className="relative flex-1">
-                  <Input placeholder="Search" className="pr-10" />
-                  <Button size="sm" className="absolute right-0 top-0 h-full rounded-l-none">
-                    <Search className="h-4 w-4" />
+                  <Input
+                    placeholder="Search"
+                    className="pr-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                  />
+                  <Button
+                    size="sm"
+                    className="absolute right-0 top-0 h-full rounded-l-none"
+                    onClick={handleSearch}
+                    disabled={loading}
+                  >
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                   </Button>
                 </div>
               </div>
@@ -249,6 +274,7 @@ export default function Dashboard() {
                 totalCount={totalCount}
                 rowsPerPage={rowsPerPage}
                 onPageChange={setPage}
+                loading={loading}
               />
             ) : (
               <OrdersTable />

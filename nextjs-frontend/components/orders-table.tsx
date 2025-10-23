@@ -1,78 +1,108 @@
-"use client"
+// orders-table.tsx
+"use client";
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState, useEffect } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
-const mockOrders = [
-  {
-    id: "order_RRLdTIDl3eVfLR",
-    amount: "100.00",
-    attempts: 0,
-    receipt: "",
-    createdAt: "09 Oct 2025, 04:21:55 pm",
-    status: "created",
-  },
-  {
-    id: "order_RRLHsVTcPNq2TS",
-    amount: "10.00",
-    attempts: 0,
-    receipt: "",
-    createdAt: "09 Oct 2025, 04:01:29 pm",
-    status: "created",
-  },
-  {
-    id: "order_RRLHk0l6G2ETwD",
-    amount: "10.00",
-    attempts: 0,
-    receipt: "",
-    createdAt: "09 Oct 2025, 04:01:21 pm",
-    status: "created",
-  },
-  {
-    id: "order_RQxS9woHoVfpHw",
-    amount: "200.00",
-    attempts: 0,
-    receipt: "1233",
-    createdAt: "08 Oct 2025, 04:42:34 pm",
-    status: "created",
-  },
-  {
-    id: "order_RPiP7m9ZhnYLS7",
-    amount: "200.00",
-    attempts: 1,
-    receipt: "",
-    createdAt: "05 Oct 2025, 01:20:17 pm",
-    status: "attempted",
-  },
-  {
-    id: "order_RPO4lNhJc8oZgd",
-    amount: "2.00",
-    attempts: 1,
-    receipt: "",
-    createdAt: "04 Oct 2025, 05:27:08 pm",
-    status: "paid",
-  },
-]
+interface Order {
+  id: string;
+  amount: number;
+  attempts: number;
+  receipt: string;
+  createdAt: string;
+  status: string;
+}
 
 export function OrdersTable() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  // Filters
+  const [orderId, setOrderId] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const [status, setStatus] = useState("all");
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+
+  const API_BASE = "http://localhost:8080/api";
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+
+      const params = new URLSearchParams({
+        page: page.toString(),
+        rows: rowsPerPage.toString(),
+      });
+
+      if (orderId) params.append("orderId", orderId);
+      if (receipt) params.append("receipt", receipt);
+      if (status !== "all") params.append("status", status);
+
+      const response = await fetch(`${API_BASE}/transactions/orders?${params.toString()}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch orders");
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        setOrders(data.ordersData);
+        setTotalCount(data.totalCount);
+      } else {
+        throw new Error(data.message || "Failed to fetch orders");
+      }
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      toast.error("Failed to load orders");
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, [page]);
+
+  const handleSearch = () => {
+    setPage(1);
+    fetchOrders();
+  };
+
+  const handleClear = () => {
+    setOrderId("");
+    setReceipt("");
+    setStatus("all");
+    setRowsPerPage(25);
+    setPage(1);
+  };
+
+  const totalPages = Math.ceil(totalCount / rowsPerPage);
+
   return (
     <div className="space-y-4">
       {/* Filter Inputs */}
-      <div className="flex gap-3 items-end">
-        <div className="flex-1 space-y-1.5">
+      <div className="flex gap-3 items-end flex-wrap">
+        <div className="flex-1 min-w-[200px] space-y-1.5">
           <label className="text-sm font-medium text-foreground">Order Id</label>
-          <Input placeholder="Enter order ID" />
+          <Input placeholder="Enter order ID" value={orderId} onChange={(e) => setOrderId(e.target.value)} />
         </div>
-        <div className="flex-1 space-y-1.5">
+        <div className="flex-1 min-w-[200px] space-y-1.5">
           <label className="text-sm font-medium text-foreground">Receipt</label>
-          <Input placeholder="Enter receipt number" />
+          <Input placeholder="Enter receipt number" value={receipt} onChange={(e) => setReceipt(e.target.value)} />
         </div>
         <div className="w-40 space-y-1.5">
           <label className="text-sm font-medium text-foreground">Status</label>
-          <Select defaultValue="all">
+          <Select value={status} onValueChange={setStatus}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -86,14 +116,28 @@ export function OrdersTable() {
         </div>
         <div className="w-32 space-y-1.5">
           <label className="text-sm font-medium text-foreground">Count</label>
-          <Input defaultValue="25" type="number" />
+          <Input
+            type="number"
+            value={rowsPerPage}
+            onChange={(e) => setRowsPerPage(parseInt(e.target.value) || 25)}
+          />
         </div>
-        <Button>Search</Button>
-        <Button variant="outline">Clear</Button>
+        <Button onClick={handleSearch} disabled={loading}>
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+        </Button>
+        <Button variant="outline" onClick={handleClear}>
+          Clear
+        </Button>
       </div>
 
       {/* Orders Table */}
-      <div className="border border-border rounded-lg bg-card overflow-hidden">
+      <div className="border border-border rounded-lg bg-card overflow-hidden relative">
+        {loading && (
+          <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50">
@@ -106,31 +150,55 @@ export function OrdersTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockOrders.map((order) => (
-              <TableRow key={order.id} className="hover:bg-muted/30">
-                <TableCell className="font-mono text-sm text-primary">{order.id}</TableCell>
-                <TableCell className="font-medium">${order.amount}</TableCell>
-                <TableCell>{order.attempts}</TableCell>
-                <TableCell className="text-muted-foreground">{order.receipt || "—"}</TableCell>
-                <TableCell className="text-sm">{order.createdAt}</TableCell>
-                <TableCell>
-                  {order.status === "paid" && (
-                    <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge>
-                  )}
-                  {order.status === "attempted" && (
-                    <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">Attempted</Badge>
-                  )}
-                  {order.status === "created" && <Badge variant="secondary">Created</Badge>}
+            {orders.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  No orders found
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              orders.map((order) => (
+                <TableRow key={order.id} className="hover:bg-muted/30">
+                  <TableCell className="font-mono text-sm text-primary">{order.id}</TableCell>
+                  <TableCell className="font-medium">${order.amount.toFixed(2)}</TableCell>
+                  <TableCell>{order.attempts}</TableCell>
+                  <TableCell className="text-muted-foreground">{order.receipt || "—"}</TableCell>
+                  <TableCell className="text-sm">{new Date(order.createdAt).toLocaleString()}</TableCell>
+                  <TableCell>
+                    {order.status === "paid" && (
+                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge>
+                    )}
+                    {order.status === "attempted" && (
+                      <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">Attempted</Badge>
+                    )}
+                    {order.status === "created" && <Badge variant="secondary">Created</Badge>}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
 
-        <div className="border-t border-border px-6 py-3 bg-muted/20">
-          <p className="text-sm text-muted-foreground text-center">Showing 1 - {mockOrders.length}</p>
+        <div className="border-t border-border px-6 py-3 bg-muted/20 flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            Showing {Math.min((page - 1) * rowsPerPage + 1, totalCount)} -{" "}
+            {Math.min(page * rowsPerPage, totalCount)} of {totalCount}
+          </p>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 1 || loading}>
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage(page + 1)}
+              disabled={page >= totalPages || loading}
+            >
+              Next
+            </Button>
+          </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

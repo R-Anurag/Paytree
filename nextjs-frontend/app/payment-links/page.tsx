@@ -117,7 +117,7 @@ export default function TransactionsPage() {
       if (fromDate) params.append("fromDate", fromDate)
       if (toDate) params.append("toDate", toDate)
 
-      const response = await fetch(`http://localhost:8080/api/transactions?${params.toString()}`)
+      const response = await fetch(`http://localhost:8080/api/transactions/payment-links?${params.toString()}`)
       const data: TransactionResponse = await response.json()
       console.log("Fetched transactions:", data)
 

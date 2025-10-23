@@ -11,13 +11,13 @@ type Props = {
 }
 
 const MOCK = {
-  amount: "₹ 1.95",
+  amount: "$ 1.95",
   status: "Processed",
   createdAt: "Tue Oct 7, 01:43pm",
-  payment: "₹ 2.00",
-  tax: "₹ 0.00",
-  fee: "₹ 0.05",
-  net: "₹ 1.95",
+  payment: "$ 2.00",
+  tax: "$ 0.00",
+  fee: "$ 0.05",
+  net: "$ 1.95",
   utr: "CB0097672491",
 }
 
@@ -71,7 +71,7 @@ export function SettlementDetails({ id }: Props) {
           <CardContent>
             <div className="flex items-center justify-between py-2">
               <span>Tax</span>
-              <div className="text-destructive">₹ 0.00</div>
+              <div className="text-destructive">$ 0.00</div>
             </div>
             <div className="flex items-center justify-between py-2">
               <span>Fee</span>

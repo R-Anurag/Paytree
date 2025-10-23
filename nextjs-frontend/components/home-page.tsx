@@ -166,7 +166,7 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
       <div>
         <div className="text-sm opacity-80">Last settlement</div>
         <div className="mt-1">
-          <span className="text-xl font-semibold">₹ 1.95</span>
+          <span className="text-xl font-semibold">$ 1.95</span>
           <span className="ml-2 text-green-600 font-medium">Processed</span>
           <span className="ml-2 opacity-80">
             Deposited in your bank account on October 7
@@ -206,20 +206,20 @@ function PaymentsOverview() {
         <div className="p-4">
           <div className="text-sm opacity-80">Collected Amount</div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold">₹ 2.00</span>
+            <span className="text-2xl font-semibold">$ 2.00</span>
             <span className="text-red-600 text-sm">0%</span>
           </div>
           <div className="text-sm opacity-80 mt-1">
-            ₹2.00 more than the week before
+            $2.00 more than the week before
           </div>
         </div>
         <div className="p-4 bg-muted/40">
           <div className="text-sm opacity-80">Refunds</div>
-          <div className="mt-1 text-2xl font-semibold">₹ 0.00</div>
+          <div className="mt-1 text-2xl font-semibold">$ 0.00</div>
         </div>
         <div className="p-4 bg-muted/40">
           <div className="text-sm opacity-80">Orders</div>
-          <div className="mt-1 text-2xl font-semibold">₹ 0.00</div>
+          <div className="mt-1 text-2xl font-semibold">$ 0.00</div>
         </div>
       </div>
 
@@ -342,7 +342,7 @@ function TopInsights() {
           <div className="text-sm">
             Upl<span className="sr-only">i</span>
           </div>
-          <div className="text-right font-medium">₹ 2</div>
+          <div className="text-right font-medium">$ 2</div>
         </div>
         {/* Simple ring placeholder to echo the screenshot */}
         <div className="mt-6 h-40 w-40 rounded-full border-8 border-primary/20 relative mx-auto">

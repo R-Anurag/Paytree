@@ -25,19 +25,19 @@ export function SettlementsOverview() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="p-5 flex flex-col gap-3">
           <div className="text-sm text-muted-foreground">Current balance</div>
-          <div className="text-3xl font-semibold">₹ 0.00</div>
+          <div className="text-3xl font-semibold">$ 0.00</div>
           <Button size="sm" className="w-fit">⚡ Settle Now</Button>
         </Card>
 
         <Card className="p-5">
           <div className="text-sm text-muted-foreground">Settlement due today</div>
-          <div className="text-3xl font-semibold">₹ 0.00</div>
+          <div className="text-3xl font-semibold">$ 0.00</div>
         </Card>
 
         <Card className="p-5 flex items-start justify-between">
           <div>
             <div className="text-sm text-muted-foreground">Previous settlement</div>
-            <div className="text-3xl font-semibold">₹ 1.95</div>
+            <div className="text-3xl font-semibold">$ 1.95</div>
           </div>
           <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
             Processed

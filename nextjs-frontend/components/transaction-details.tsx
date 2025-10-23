@@ -12,7 +12,7 @@ import { CheckCircle2, ArrowLeft } from "lucide-react"
 type Props = { id: string }
 
 const MOCK = {
-  amount: "₹ 2.00",
+  amount: "$ 2.00",
   status: "Captured",
   createdAt: "Sat Oct 4, 05:27pm",
   bankRRN: "527712926090",
@@ -23,9 +23,9 @@ const MOCK = {
   payerAccountType: "Bank Account",
   customerPhone: "+91 9535 475154",
   customerEmail: "void@razorpay.com",
-  fee: "₹ 0.05",
-  gst: "₹ 0.00",
-  totalFee: "₹ 0.05",
+  fee: "$ 0.05",
+  gst: "$ 0.00",
+  totalFee: "$ 0.05",
   appName: "--",
   appId: "--",
   description: "--",
@@ -33,7 +33,7 @@ const MOCK = {
   settlement: {
     id: "setl_RQVsMNU9XLcvmG",
     utr: "CB0097672491",
-    net: "₹ 1.95",
+    net: "$ 1.95",
     date: "Tue, Oct 7, 2025 1:43 PM",
   },
 }

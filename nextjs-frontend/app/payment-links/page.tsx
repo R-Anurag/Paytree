@@ -191,7 +191,7 @@ export default function TransactionsPage() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">Total Amount</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">₹ {(stats.totalAmount / 100).toFixed(2)}</div>
+                <div className="text-2xl font-bold">$ {(stats.totalAmount )}</div>
               </CardContent>
             </Card>
             <Card>

@@ -109,7 +109,7 @@ export function OrdersTable() {
             {mockOrders.map((order) => (
               <TableRow key={order.id} className="hover:bg-muted/30">
                 <TableCell className="font-mono text-sm text-primary">{order.id}</TableCell>
-                <TableCell className="font-medium">₹{order.amount}</TableCell>
+                <TableCell className="font-medium">${order.amount}</TableCell>
                 <TableCell>{order.attempts}</TableCell>
                 <TableCell className="text-muted-foreground">{order.receipt || "—"}</TableCell>
                 <TableCell className="text-sm">{order.createdAt}</TableCell>

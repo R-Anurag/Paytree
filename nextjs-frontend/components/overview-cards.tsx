@@ -20,7 +20,7 @@ export function OverviewCards({ stats }: OverviewCardsProps) {
         <CardContent className="pt-6">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Collected Amount</p>
-            <p className="text-2xl font-bold text-foreground">₹{stats.collectedAmount.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-foreground">${stats.collectedAmount.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">from {stats.capturedCount} captured payments</p>
           </div>
         </CardContent>
@@ -30,7 +30,7 @@ export function OverviewCards({ stats }: OverviewCardsProps) {
         <CardContent className="pt-6">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Refunds</p>
-            <p className="text-2xl font-bold text-foreground">₹{stats.refundAmount.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-foreground">${stats.refundAmount.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">{stats.refundCount} processed</p>
           </div>
         </CardContent>
@@ -43,7 +43,7 @@ export function OverviewCards({ stats }: OverviewCardsProps) {
               <p className="text-sm text-muted-foreground">Disputes</p>
               <button className="text-xs text-primary hover:underline">View All →</button>
             </div>
-            <p className="text-2xl font-bold text-foreground">₹{stats.disputeAmount.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-foreground">${stats.disputeAmount.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">
               {stats.openDisputes} open • {stats.underReviewDisputes} under-review
             </p>

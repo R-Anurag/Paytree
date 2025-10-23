@@ -115,7 +115,7 @@ export default function FailedPaymentsPage() {
                     </thead>
                     <tbody>
                       <tr className="border-b">
-                        <td className="px-6 py-4 text-sm text-foreground">₹ 200.00</td>
+                        <td className="px-6 py-4 text-sm text-foreground">$ 200.00</td>
                         <td className="px-6 py-4 text-sm">
                           <span className="inline-flex items-center gap-1 rounded bg-destructive/10 text-destructive px-2 py-1 text-xs font-medium">
                             × Failed

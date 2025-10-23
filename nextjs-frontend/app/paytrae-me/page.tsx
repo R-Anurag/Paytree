@@ -123,7 +123,7 @@ export default function PaytraeMePage() {
                     Total Payments <span className="font-medium text-foreground">0</span>
                   </span>
                   <span>
-                    Total revenue <span className="font-medium text-foreground">₹ 2.00</span>
+                    Total revenue <span className="font-medium text-foreground">$ 2.00</span>
                   </span>
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function PaytraeMePage() {
                             {r.id}
                           </Link>
                         </TableCell>
-                        <TableCell className="text-right">₹ {(r.amount / 100).toFixed(2)}</TableCell>
+                        <TableCell className="text-right">$ {(r.amount / 100).toFixed(2)}</TableCell>
                         <TableCell className="whitespace-pre-line">{r.customer}</TableCell>
                         <TableCell>
                           {new Date(r.createdAt).toLocaleDateString(undefined, {

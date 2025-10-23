@@ -10,7 +10,7 @@ const rows = [
     createdOn: "Oct 07 2025, 01:43pm",
     settlementId: "setl_RQVsMNU9XLcvmG",
     utr: "CB0097672491",
-    net: "₹ 1.95",
+    net: "$ 1.95",
     status: "Processed",
   },
 ]

@@ -36,21 +36,21 @@ export default function RefundsPage() {
               <Card>
                 <CardContent className="p-6">
                   <h3 className="text-sm text-muted-foreground mb-2">Refunded</h3>
-                  <div className="text-3xl font-semibold">₹0.00</div>
+                  <div className="text-3xl font-semibold">$0.00</div>
                   <p className="text-sm text-muted-foreground">from 0 processed refunds</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-6">
                   <h3 className="text-sm text-muted-foreground mb-2">Processing</h3>
-                  <div className="text-3xl font-semibold">₹0.00</div>
+                  <div className="text-3xl font-semibold">$0.00</div>
                   <p className="text-sm text-muted-foreground">from 0 refunds</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-6">
                   <h3 className="text-sm text-muted-foreground mb-2">Failed</h3>
-                  <div className="text-3xl font-semibold">₹0.00</div>
+                  <div className="text-3xl font-semibold">$0.00</div>
                   <p className="text-sm text-muted-foreground">from 0 refunds</p>
                 </CardContent>
               </Card>

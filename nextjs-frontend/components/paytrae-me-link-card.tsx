@@ -1,10 +1,11 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { QRCodeCanvas } from "qrcode.react"
 
 type Props = {
   username?: string
@@ -13,6 +14,8 @@ type Props = {
 
 export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae.me" }: Props) {
   const link = `https://${domain}/@${username}`
+  const qrRef = useRef<HTMLDivElement>(null)
+  const [showQr, setShowQr] = useState(false)
 
   const handleCopy = useCallback(async () => {
     try {
@@ -37,6 +40,34 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
       // user cancelled or share not supported
     }
   }, [link])
+
+  const handleShareQr = useCallback(async () => {
+    const canvas = qrRef.current?.querySelector("canvas")
+    if (!canvas) return
+    canvas.toBlob(async (blob) => {
+      if (!blob) return
+      const file = new File([blob], "paytrae-qr.png", { type: "image/png" })
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "PayTrae.me QR Code",
+            text: "Scan this QR code to pay me",
+            files: [file],
+          })
+        } catch {
+          // user cancelled or share not supported
+        }
+      } else {
+        // fallback: download
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement("a")
+        a.href = url
+        a.download = "paytrae-qr.png"
+        a.click()
+        URL.revokeObjectURL(url)
+      }
+    })
+  }, [])
 
   return (
     <Card className="border-muted relative overflow-hidden">
@@ -66,13 +97,23 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
                 aria-label="Paytrae.me link"
                 className="sm:w-[440px] bg-background"
               />
-              <div className="flex gap-3">
+              <div className="flex gap-3 items-center">
                 <Button variant="secondary" onClick={handleCopy}>
                   Copy Link
                 </Button>
                 <Button onClick={handleShare}>Share</Button>
+                <Button variant="outline" onClick={() => setShowQr(!showQr)}>
+                  {showQr ? "Hide QR" : "Show QR"}
+                </Button>
               </div>
             </div>
+
+            {showQr && (
+              <div ref={qrRef} className="mt-4 flex flex-col items-center gap-2">
+                <QRCodeCanvas value={link} size={150} bgColor="#fff" fgColor="#000" level="H" />
+                <Button onClick={handleShareQr}>Share QR</Button>
+              </div>
+            )}
           </div>
         </div>
       </CardContent>

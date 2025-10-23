@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import userRoutes from "./routes/user.js";
 import authRoutes from "./routes/authRoutes.js";
 import transactionRoutes from "./routes/transactions.js";
+import payInRoutes from "./routes/payIn.js";
 import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT middleware
 
 const PORT = process.env.PORT || 8080;
@@ -33,6 +34,7 @@ app.use(
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes); // ✅ fixed route prefix (had .api.auth)
 app.use("/api/transactions", transactionRoutes);
+app.use("/api/payin", payInRoutes);
 
 app.get("/api/dashboard", verifyToken, (req, res) => {
   res.json({ message: "Access granted", user: req.user });

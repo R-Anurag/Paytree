@@ -98,7 +98,6 @@ export default function Dashboard() {
       }
 
       const data = await response.json();
-      console.log("Fetched transactions data:", data);
 
       if (data.success) {
         setTransactions(data.transactionsData);

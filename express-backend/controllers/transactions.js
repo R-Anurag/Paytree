@@ -98,7 +98,7 @@ export const getTransactions = async (req, res) => {
 
     // Calculate stats for all transactions matching the filter (not just the page)
     const allTransactions = await Transaction.find(filter).lean();
-    
+
     const stats = {
       collectedAmount: 0,
       capturedCount: 0,
@@ -112,7 +112,7 @@ export const getTransactions = async (req, res) => {
 
     allTransactions.forEach((txn) => {
       const status = txn.status.toLowerCase();
-      
+
       if (status === "completed") {
         stats.collectedAmount += parseFloat(txn.settledAmountRequested?.toString() || 0);
         stats.capturedCount++;
@@ -239,7 +239,7 @@ export const getOrders = async (req, res) => {
     // Format orders for frontend
     const ordersData = orders.map((order) => {
       let orderStatus = "created";
-      
+
       if (order.status === "Completed") {
         orderStatus = "paid";
       } else if (order.confirmationStatus === 1) {
@@ -381,11 +381,15 @@ export const getTransactionsInPaymentLinks = async (req, res) => {
 
     // Calculate pagination metadata
     const totalPages = Math.ceil(totalRecords / rowsPerPage);
+    const transactionsData = transactions.map(tx => ({
+      ...tx,
+      baseAmount: parseFloat(tx.baseAmount?.toString() || 0),
+    }))
 
     // Format response
     res.status(200).json({
       success: true,
-      data: transactions,
+      data: transactionsData,
       pagination: {
         currentPage: pageNum,
         totalPages,

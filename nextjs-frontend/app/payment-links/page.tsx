@@ -119,10 +119,10 @@ export default function TransactionsPage() {
 
       const response = await fetch(`http://localhost:8080/api/transactions/payment-links?${params.toString()}`)
       const data: TransactionResponse = await response.json()
-      console.log("Fetched transactions:", data)
 
       if (data.success) {
         setTransactions(data.data)
+        console.log("Fetched transactions:", data.data)
         setPagination(data.pagination)
         if (data.stats) setStats(data.stats)
       }
@@ -393,7 +393,7 @@ export default function TransactionsPage() {
                             <TableCell>{tx.orderId}</TableCell>
                             <TableCell>{tx.merchantOrderId}</TableCell>
                             <TableCell className="text-right">
-                              {(Number(tx.baseAmount) / 100).toFixed(2)}
+                              {(Number(tx.baseAmount)).toFixed(2)}
                             </TableCell>
                             <TableCell>{tx.baseCurrency}</TableCell>
                             <TableCell>{tx.network || "--"}</TableCell>

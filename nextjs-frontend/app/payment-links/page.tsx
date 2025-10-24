@@ -1,180 +1,215 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { useCallback, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CheckCircle2, Loader2 } from "lucide-react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { useRouter } from "next/navigation"
-import { Sidebar } from "@/components/sidebar"
-import { Header } from "@/components/header"
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useRouter } from "next/navigation";
+import { Sidebar } from "@/components/sidebar";
+import { Header } from "@/components/header";
 
 type Transaction = {
-  _id: string
-  paymentId: string
-  orderId: string
-  merchantOrderId: string
-  baseAmount: number
-  baseCurrency: string
-  settledCurrency: string
-  settledAmountRequested: number
-  settledAmountReceived: number
-  settledAmountCredited: number
-  commission: number
-  network?: string
-  depositAddress?: string
-  fromAddress?: string
-  transactionHash?: string
-  confirmationStatus: number
-  status: "Expired" | "Completed" | "Pending"
-  paymentURL?: string
-  redirectURL?: string
-  expiresAt?: string
-  isFinal: boolean
-  isCredited: boolean
-  customerName?: string
-  customerEmail?: string
-  customerPhone?: string
-  comments?: string
-  createdAt: string
-  updatedAt: string
-}
+  _id: string;
+  paymentId: string;
+  orderId: string;
+  merchantOrderId: string;
+  baseAmount: number;
+  baseCurrency: string;
+  settledCurrency: string;
+  settledAmountRequested: number;
+  settledAmountReceived: number;
+  settledAmountCredited: number;
+  commission: number;
+  network?: string;
+  depositAddress?: string;
+  fromAddress?: string;
+  transactionHash?: string;
+  confirmationStatus: number;
+  status: "Expired" | "Completed" | "Pending";
+  paymentURL?: string;
+  redirectURL?: string;
+  expiresAt?: string;
+  isFinal: boolean;
+  isCredited: boolean;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  comments?: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 type TransactionResponse = {
-  success: boolean
-  data: Transaction[]
+  success: boolean;
+  data: Transaction[];
   pagination: {
-    currentPage: number
-    totalPages: number
-    totalRecords: number
-    rowsPerPage: number
-  }
+    currentPage: number;
+    totalPages: number;
+    totalRecords: number;
+    rowsPerPage: number;
+  };
   stats?: {
-    totalAmount: number
-    completedCount: number
-    pendingCount: number
-    expiredCount: number
-  }
-}
+    totalAmount: number;
+    completedCount: number;
+    pendingCount: number;
+    expiredCount: number;
+  };
+};
 
 export default function TransactionsPage() {
-  const router = useRouter()
+  const router = useRouter();
 
   // Filter states
-  const [status, setStatus] = useState<string>("all")
-  const [network, setNetwork] = useState<string>("all")
-  const [confirmationStatus, setConfirmationStatus] = useState<string>("all")
-  const [searchTerm, setSearchTerm] = useState<string>("")
-  const [referenceId, setReferenceId] = useState<string>("")
-  const [customerEmail, setCustomerEmail] = useState<string>("")
-  const [fromDate, setFromDate] = useState<string>("")
-  const [toDate, setToDate] = useState<string>("")
+  const [status, setStatus] = useState<string>("all");
+  const [network, setNetwork] = useState<string>("all");
+  const [confirmationStatus, setConfirmationStatus] = useState<string>("all");
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [referenceId, setReferenceId] = useState<string>("");
+  const [customerEmail, setCustomerEmail] = useState<string>("");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
 
   // Pagination states
-  const [currentPage, setCurrentPage] = useState<number>(1)
-  const [rowsPerPage, setRowsPerPage] = useState<number>(20)
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(20);
 
   // Data states
-  const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
     totalRecords: 0,
     rowsPerPage: 20,
-  })
+  });
   const [stats, setStats] = useState({
     totalAmount: 0,
     completedCount: 0,
     pendingCount: 0,
     expiredCount: 0,
-  })
-  const [loading, setLoading] = useState<boolean>(false)
+  });
+  const [loading, setLoading] = useState<boolean>(false);
 
   // UI states
-  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   // Fetch transactions from API
   const fetchTransactions = useCallback(async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const params = new URLSearchParams({
         page: currentPage.toString(),
         rows: rowsPerPage.toString(),
-      })
+      });
 
-      if (status !== "all") params.append("status", status)
-      if (network !== "all") params.append("network", network)
-      if (confirmationStatus !== "all") params.append("confirmationStatus", confirmationStatus)
-      if (searchTerm) params.append("search", searchTerm)
-      if (referenceId) params.append("merchantOrderId", referenceId)
-      if (customerEmail) params.append("customerEmail", customerEmail)
-      if (fromDate) params.append("fromDate", fromDate)
-      if (toDate) params.append("toDate", toDate)
+      if (status !== "all") params.append("status", status);
+      if (network !== "all") params.append("network", network);
+      if (confirmationStatus !== "all")
+        params.append("confirmationStatus", confirmationStatus);
+      if (searchTerm) params.append("search", searchTerm);
+      if (referenceId) params.append("merchantOrderId", referenceId);
+      if (customerEmail) params.append("customerEmail", customerEmail);
+      if (fromDate) params.append("fromDate", fromDate);
+      if (toDate) params.append("toDate", toDate);
 
-      const response = await fetch(`http://localhost:8080/api/transactions/payment-links?${params.toString()}`)
-      const data: TransactionResponse = await response.json()
+      const response = await fetch(
+        `http://localhost:8080/api/transactions/payment-links?${params.toString()}`
+      );
+      const data: TransactionResponse = await response.json();
 
       if (data.success) {
-        setTransactions(data.data)
-        console.log("Fetched transactions:", data.data)
-        setPagination(data.pagination)
-        if (data.stats) setStats(data.stats)
+        setTransactions(data.data);
+        console.log("Fetched transactions:", data.data);
+        setPagination(data.pagination);
+        if (data.stats) setStats(data.stats);
       }
     } catch (error) {
-      console.error("Failed to fetch transactions:", error)
+      console.error("Failed to fetch transactions:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [currentPage, rowsPerPage, status, network, confirmationStatus, searchTerm, referenceId, customerEmail, fromDate, toDate])
+  }, [
+    currentPage,
+    rowsPerPage,
+    status,
+    network,
+    confirmationStatus,
+    searchTerm,
+    referenceId,
+    customerEmail,
+    fromDate,
+    toDate,
+  ]);
 
   // Fetch data on mount and when filters change
   useEffect(() => {
-    fetchTransactions()
-  }, [fetchTransactions])
+    fetchTransactions();
+  }, [fetchTransactions]);
 
   // Clear all filters
   const clearFilters = useCallback(() => {
-    setStatus("all")
-    setNetwork("all")
-    setConfirmationStatus("all")
-    setSearchTerm("")
-    setReferenceId("")
-    setCustomerEmail("")
-    setFromDate("")
-    setToDate("")
-    setCurrentPage(1)
-    setRowsPerPage(20)
-  }, [])
+    setStatus("all");
+    setNetwork("all");
+    setConfirmationStatus("all");
+    setSearchTerm("");
+    setReferenceId("");
+    setCustomerEmail("");
+    setFromDate("");
+    setToDate("");
+    setCurrentPage(1);
+    setRowsPerPage(20);
+  }, []);
 
   // Handle search button click
   const handleSearch = useCallback(() => {
-    setCurrentPage(1) // Reset to first page on new search
-    fetchTransactions()
-  }, [fetchTransactions])
+    setCurrentPage(1); // Reset to first page on new search
+    fetchTransactions();
+  }, [fetchTransactions]);
 
   // Handle pagination
   const handleNextPage = useCallback(() => {
     if (currentPage < pagination.totalPages) {
-      setCurrentPage((prev) => prev + 1)
+      setCurrentPage((prev) => prev + 1);
     }
-  }, [currentPage, pagination.totalPages])
+  }, [currentPage, pagination.totalPages]);
 
   const handlePrevPage = useCallback(() => {
     if (currentPage > 1) {
-      setCurrentPage((prev) => prev - 1)
+      setCurrentPage((prev) => prev - 1);
     }
-  }, [currentPage])
+  }, [currentPage]);
 
-  const handleSelectType = useCallback((type: "standard" | "upi") => {
-    setPickerOpen(false)
-    router.push(`/payment-links/new?type=${type}`)
-  }, [router])
+  const handleSelectType = useCallback(
+    (type: "standard" | "upi") => {
+      setPickerOpen(false);
+      router.push(`/payment-links/new?type=${type}`);
+    },
+    [router]
+  );
 
   return (
     <div className="flex h-screen bg-background">
@@ -188,34 +223,48 @@ export default function TransactionsPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Amount</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Total Amount
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$ {(stats.totalAmount )}</div>
+                <div className="text-2xl font-bold">$ {stats.totalAmount}</div>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Completed</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Completed
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-600">{stats.completedCount}</div>
+                <div className="text-2xl font-bold text-green-600">
+                  {stats.completedCount}
+                </div>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Pending</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Pending
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">{stats.pendingCount}</div>
+                <div className="text-2xl font-bold text-yellow-600">
+                  {stats.pendingCount}
+                </div>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Expired</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  Expired
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-600">{stats.expiredCount}</div>
+                <div className="text-2xl font-bold text-red-600">
+                  {stats.expiredCount}
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -248,7 +297,11 @@ export default function TransactionsPage() {
                   />
                 </div>
                 <Button onClick={handleSearch} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    "Search"
+                  )}
                 </Button>
               </div>
 
@@ -285,7 +338,10 @@ export default function TransactionsPage() {
 
                 <div className="space-y-2">
                   <Label>Confirmation Status</Label>
-                  <Select value={confirmationStatus} onValueChange={setConfirmationStatus}>
+                  <Select
+                    value={confirmationStatus}
+                    onValueChange={setConfirmationStatus}
+                  >
                     <SelectTrigger className="bg-background">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
@@ -335,7 +391,10 @@ export default function TransactionsPage() {
 
                 <div className="space-y-2">
                   <Label>Rows Per Page</Label>
-                  <Select value={rowsPerPage.toString()} onValueChange={(v) => setRowsPerPage(Number(v))}>
+                  <Select
+                    value={rowsPerPage.toString()}
+                    onValueChange={(v) => setRowsPerPage(Number(v))}
+                  >
                     <SelectTrigger className="bg-background">
                       <SelectValue />
                     </SelectTrigger>
@@ -351,7 +410,9 @@ export default function TransactionsPage() {
 
               <div className="flex items-center gap-3">
                 <Button onClick={handleSearch} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : null}
                   Search
                 </Button>
                 <Button variant="secondary" onClick={clearFilters}>
@@ -377,6 +438,7 @@ export default function TransactionsPage() {
                           <TableHead>Currency</TableHead>
                           <TableHead>Network</TableHead>
                           <TableHead>Status</TableHead>
+                          <TableHead>Payment Link</TableHead>
                           <TableHead>Confirmation</TableHead>
                           <TableHead>Customer</TableHead>
                           <TableHead>Created At</TableHead>
@@ -386,14 +448,17 @@ export default function TransactionsPage() {
                         {transactions.map((tx) => (
                           <TableRow key={tx._id}>
                             <TableCell>
-                              <Link href={`#${tx.paymentId}`} className="text-primary">
+                              <Link
+                                href={`#${tx.paymentId}`}
+                                className="text-primary"
+                              >
                                 {tx.paymentId}
                               </Link>
                             </TableCell>
                             <TableCell>{tx.orderId}</TableCell>
                             <TableCell>{tx.merchantOrderId}</TableCell>
                             <TableCell className="text-right">
-                              {(Number(tx.baseAmount)).toFixed(2)}
+                              {Number(tx.baseAmount).toFixed(2)}
                             </TableCell>
                             <TableCell>{tx.baseCurrency}</TableCell>
                             <TableCell>{tx.network || "--"}</TableCell>
@@ -411,19 +476,33 @@ export default function TransactionsPage() {
                               </span>
                             </TableCell>
                             <TableCell>
+                              <Link href={`${window.location.origin}/r/${tx.paymentId}`}>
+                                {`${window.location.origin}/r/${tx.paymentId}`}
+                              </Link>
+                            </TableCell>
+                            <TableCell>
                               {tx.confirmationStatus === 1 ? (
                                 <CheckCircle2 className="h-4 w-4 text-green-600" />
                               ) : (
-                                <span className="text-muted-foreground">Unconfirmed</span>
+                                <span className="text-muted-foreground">
+                                  Unconfirmed
+                                </span>
                               )}
                             </TableCell>
-                            <TableCell>{tx.customerEmail || tx.customerName || "--"}</TableCell>
-                            <TableCell>{new Date(tx.createdAt).toLocaleString()}</TableCell>
+                            <TableCell>
+                              {tx.customerEmail || tx.customerName || "--"}
+                            </TableCell>
+                            <TableCell>
+                              {new Date(tx.createdAt).toLocaleString()}
+                            </TableCell>
                           </TableRow>
                         ))}
                         {transactions.length === 0 && (
                           <TableRow>
-                            <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
+                            <TableCell
+                              colSpan={10}
+                              className="text-center text-muted-foreground py-8"
+                            >
                               No transactions found
                             </TableCell>
                           </TableRow>
@@ -435,8 +514,11 @@ export default function TransactionsPage() {
                     <div className="flex items-center justify-between mt-4">
                       <p className="text-sm text-muted-foreground">
                         Showing {(currentPage - 1) * rowsPerPage + 1} -{" "}
-                        {Math.min(currentPage * rowsPerPage, pagination.totalRecords)} of {pagination.totalRecords}{" "}
-                        transactions
+                        {Math.min(
+                          currentPage * rowsPerPage,
+                          pagination.totalRecords
+                        )}{" "}
+                        of {pagination.totalRecords} transactions
                       </p>
                       <div className="flex items-center gap-2">
                         <Button
@@ -454,7 +536,9 @@ export default function TransactionsPage() {
                           variant="outline"
                           size="sm"
                           onClick={handleNextPage}
-                          disabled={currentPage === pagination.totalPages || loading}
+                          disabled={
+                            currentPage === pagination.totalPages || loading
+                          }
                         >
                           Next
                         </Button>
@@ -468,5 +552,5 @@ export default function TransactionsPage() {
         </main>
       </div>
     </div>
-  )
+  );
 }

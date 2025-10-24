@@ -412,3 +412,34 @@ export const getTransactionsInPaymentLinks = async (req, res) => {
     });
   }
 };
+
+// Get Payment URL by Payment ID
+export const getPaymentUrlById = async (req, res) => {
+  try {
+    const { paymentId } = req.params;
+
+    // Validate
+    if (!paymentId) {
+      return res.status(400).json({ success: false, message: "Payment ID is required" });
+    }
+
+    // Fetch only the required field (super fast query)
+    const payment = await Transaction.findOne({ paymentId }, { paymentURL: 1, _id: 0 }).lean();
+
+    if (!payment) {
+      return res.status(404).json({ success: false, message: "Payment not found" });
+    }
+
+    res.status(200).json({
+      success: true,
+      paymentUrl: payment.paymentURL,
+    });
+  } catch (error) {
+    console.error("Error fetching payment URL:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch payment URL",
+      error: error.message,
+    });
+  }
+};

@@ -11,7 +11,7 @@ export function Header() {
       <div className="flex items-center gap-6">
         <nav className="flex items-center gap-1">
           <Button variant="ghost" size="sm">
-            PayTrae Home
+            PayTree Home
           </Button>
           
           <DropdownMenu>

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { X, Smartphone } from "lucide-react"
-import { PaytraeMeLinkCard } from "@/components/paytrae-me-link-card"
+import { PaytreeMeLinkCard } from "@/components/paytree-me-link-card"
 
 type Row = {
   id: string
@@ -38,7 +38,7 @@ const DEMO: Row[] = [
   },
 ]
 
-export default function PaytraeMePage() {
+export default function PaytreeMePage() {
   const [status, setStatus] = useState<string>("all")
   const [count, setCount] = useState<number>(25)
   const [filters, setFilters] = useState({ paymentId: "", email: "" })
@@ -54,15 +54,15 @@ export default function PaytraeMePage() {
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText("https://paytrae.me/@aneeshprabhu")
+      await navigator.clipboard.writeText("https://paytree.me/@aneeshprabhu")
     } catch {}
   }
 
   async function handleShare() {
-    const url = "https://paytrae.me/@aneeshprabhu"
+    const url = "https://paytree.me/@aneeshprabhu"
     if (navigator.share) {
       try {
-        await navigator.share({ title: "PayTrae.me", text: "Pay via my PayTrae.me link", url })
+        await navigator.share({ title: "PayTree.me", text: "Pay via my PayTree.me link", url })
       } catch {}
     } else {
       await handleCopy()
@@ -77,14 +77,14 @@ export default function PaytraeMePage() {
 
   return (
     <div className="flex h-screen bg-background">
-      <Sidebar active="PayTrae.me Link" />
+      <Sidebar active="PayTree.me Link" />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
 
         <main className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
           <div className="flex items-center gap-2 text-foreground">
             <Smartphone className="h-5 w-5" aria-hidden="true" />
-            <h1 className="text-lg font-semibold">PayTrae.me Link</h1>
+            <h1 className="text-lg font-semibold">PayTree.me Link</h1>
           </div>
 
           {/* Top Charges banner */}
@@ -97,7 +97,7 @@ export default function PaytraeMePage() {
                 </div>
                 <span className="font-semibold">Charges</span>
                 <span className="text-sm text-muted-foreground">
-                  A reminder on how you’ll be charged for Paytrae.me transactions
+                  A reminder on how you’ll be charged for PayTree.me transactions
                 </span>
                 <Link href="#" className="text-primary text-sm font-medium">
                   View Pricing
@@ -111,7 +111,7 @@ export default function PaytraeMePage() {
           </div>
 
           {/* Promo panel */}
-          <PaytraeMeLinkCard username="aneeshprabhu" domain="paytrae.me" />
+          <PaytreeMeLinkCard username="aneeshprabhu" domain="paytree.me" />
 
           {/* Transactions summary and filters */}
           <Card>

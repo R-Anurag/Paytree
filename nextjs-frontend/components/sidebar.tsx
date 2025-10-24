@@ -23,7 +23,7 @@ const navigationItems = [
 
 const paymentProducts = [
   { icon: LinkIcon, label: "Payment Links", href: "/payment-links" },
-  { icon: Smartphone, label: "PayTrae.me Link", href: "/paytrae-me" },
+  { icon: Smartphone, label: "PayTree.me Link", href: "/paytree-me" },
   { icon: QrCode, label: "QR Codes", href: "/qr-codes" },
 ];
 
@@ -35,7 +35,7 @@ export function Sidebar({
     | "Transactions"
     | "Settlements"
     | "Payment Links"
-    | "PayTrae.me Link"
+    | "PayTree.me Link"
     | "QR Codes"
     | "Account & Settings";
 }) {

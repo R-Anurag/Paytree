@@ -12,7 +12,7 @@ type Props = {
   domain?: string
 }
 
-export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae.me" }: Props) {
+export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree.me" }: Props) {
   const link = `https://${domain}/@${username}`
   const qrRef = useRef<HTMLDivElement>(null)
   const [showQr, setShowQr] = useState(false)
@@ -29,8 +29,8 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "PayTrae.me",
-          text: "Pay via my PayTrae.me link",
+          title: "paytree.me",
+          text: "Pay via my paytree.me link",
           url: link,
         })
       } else {
@@ -46,11 +46,11 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
     if (!canvas) return
     canvas.toBlob(async (blob) => {
       if (!blob) return
-      const file = new File([blob], "paytrae-qr.png", { type: "image/png" })
+      const file = new File([blob], "paytree-qr.png", { type: "image/png" })
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
-            title: "PayTrae.me QR Code",
+            title: "paytree.me QR Code",
             text: "Scan this QR code to pay me",
             files: [file],
           })
@@ -62,7 +62,7 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
         const url = URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
-        a.download = "paytrae-qr.png"
+        a.download = "paytree-qr.png"
         a.click()
         URL.revokeObjectURL(url)
       }
@@ -82,19 +82,19 @@ export function PaytraeMeLinkCard({ username = "aneeshprabhu", domain = "paytrae
                 NEW
               </Badge>
               <h2 className="text-xl md:text-2xl font-semibold text-pretty">
-                Get paid instantly with your Paytrae.me link
+                Get paid instantly with your paytree.me link
               </h2>
             </div>
 
             <p className="text-muted-foreground max-w-2xl">
-              Share your Paytrae.me link with customers as many times as you need to accept payments
+              Share your paytree.me link with customers as many times as you need to accept payments
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <Input
                 readOnly
                 value={`${domain}/@${username}`}
-                aria-label="Paytrae.me link"
+                aria-label="Paytree.me link"
                 className="sm:w-[440px] bg-background"
               />
               <div className="flex gap-3 items-center">

@@ -476,9 +476,9 @@ export default function TransactionsPage() {
                               </span>
                             </TableCell>
                             <TableCell>
-                              <Link href={`${window.location.origin}/r/${tx.paymentId}`}>
+                              <a href={`${window.location.origin}/r/${tx.paymentId}`} target="_blank" rel="noopener noreferrer" className="text-primary underline">
                                 {`${window.location.origin}/r/${tx.paymentId}`}
-                              </Link>
+                              </a>
                             </TableCell>
                             <TableCell>
                               {tx.confirmationStatus === 1 ? (

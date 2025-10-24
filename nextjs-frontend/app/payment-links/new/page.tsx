@@ -71,7 +71,7 @@ export default function NewPaymentLinkPage() {
         baseCurrency: baseCurrency,
         settledCurrency: settledCurrency,
         networkSymbol: networkSymbol,
-        callBackUrl: `${window.location.origin}/callback`,
+        callBackUrl: `${process.env.NEXT_PUBLIC_API_BASE_URL}/tylt/callback`,
         customerName: customerName,
         customerEmail: email,
         customerPhone: phone,

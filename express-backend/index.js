@@ -6,7 +6,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import userRoutes from "./routes/user.js";
-import authRoutes from "./routes/authRoutes.js";
+import authRoutes from "./routes/auth.js";
 import transactionRoutes from "./routes/transactions.js";
 import payInRoutes from "./routes/payIn.js";
 import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT middleware
@@ -31,6 +31,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: isDev ? "http://localhost:3000" : process.env.CLIENT_URL,
+    credentials: true, // Allow cookies to be sent
   })
 );
 

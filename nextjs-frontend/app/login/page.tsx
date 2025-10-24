@@ -13,10 +13,11 @@ const AuthFrontend: FC = () => {
     setLoading(true);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        credentials: "include"
       });
 
       const data = await res.json();
@@ -25,7 +26,7 @@ const AuthFrontend: FC = () => {
         // Save JWT token in localStorage
         localStorage.setItem("token", data.token);
         alert("Login successful!");
-        window.location.href = "/dashboard"; // redirect to dashboard
+        window.location.href = "/home"; // redirect to home page
       } else {
         alert(data.message || "Login failed");
       }

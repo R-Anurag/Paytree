@@ -18,6 +18,7 @@ const Signup: FC = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
+        credentials: "include"
       });
 
       const data = await res.json();
@@ -26,8 +27,8 @@ const Signup: FC = () => {
         // Save JWT token in localStorage
         localStorage.setItem("token", data.token);
         alert("Signup successful!");
-        // Redirect to dashboard
-        window.location.href = "/dashboard";
+        // Redirect to home page
+        window.location.href = "/home";
       } else {
         alert(data.message || "Signup failed");
       }

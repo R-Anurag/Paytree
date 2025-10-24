@@ -22,7 +22,7 @@ const AuthFrontend: FC = () => {
 
       const data = await res.json();
 
-      if (res.ok) {
+      if (res.ok && data.token) {
         // Save JWT token in localStorage
         localStorage.setItem("token", data.token);
         alert("Login successful!");

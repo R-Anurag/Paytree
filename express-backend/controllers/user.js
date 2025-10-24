@@ -1,5 +1,6 @@
 import axios from "axios";
 import crypto from "crypto";
+import User from "../models/user.js";
 
 export const getUserBalance = async (req, res) => {
   try {
@@ -41,5 +42,22 @@ export const getUserBalance = async (req, res) => {
       message: "Failed to fetch user balance",
       error: error.response ? error.response.data : error.message,
     });
+  }
+};
+
+export const getUserProfile = async (req, res) => {
+  const { username } = req.params;
+
+  try {
+    const user = await User.findOne({ username }).select(
+      "name username merchantId" // only public info
+    );
+
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    res.status(200).json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };

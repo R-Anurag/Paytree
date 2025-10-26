@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 const navigationItems = [
   { icon: LayoutDashboard, label: "Home", href: "/home" },
@@ -27,20 +27,9 @@ const paymentProducts = [
   { icon: QrCode, label: "QR Codes", href: "/qr-codes" },
 ];
 
-export function Sidebar({
-  active = "Transactions",
-}: {
-  active?:
-    | "Home"
-    | "Transactions"
-    | "Settlements"
-    | "Payment Links"
-    | "PayTree.me Link"
-    | "QR Codes"
-    | "Account & Settings";
-}) {
-
+export function Sidebar() {
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     try {
@@ -53,6 +42,8 @@ export function Sidebar({
     }
   };
 
+  const isActiveLink = (href: string) => pathname?.startsWith(href);
+
   return (
     <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
       {/* Logo */}
@@ -62,7 +53,7 @@ export function Sidebar({
             <span className="text-primary-foreground font-bold text-lg">P</span>
           </div>
           <span className="font-semibold text-lg text-sidebar-foreground">
-            pay trae
+            paytree
           </span>
         </div>
       </div>
@@ -70,24 +61,22 @@ export function Sidebar({
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4">
         <div className="px-3 space-y-1">
-          {navigationItems.map((item) => {
-            const isActive = item.label === active;
-            return (
-              <Link key={item.label} href={item.href}>
-                <Button
-                  variant={isActive ? "secondary" : "ghost"}
-                  className={cn(
-                    "w-full justify-start gap-3",
-                    isActive &&
-                      "bg-sidebar-accent text-sidebar-accent-foreground"
-                  )}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Button>
-              </Link>
-            );
-          })}
+          {navigationItems.map((item) => (
+            <Link key={item.label} href={item.href}>
+              <Button
+                variant={isActiveLink(item.href) ? "secondary" : "ghost"}
+                className={cn(
+                  "w-full justify-start gap-3",
+                  isActiveLink(item.href)
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground"
+                )}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Button>
+            </Link>
+          ))}
         </div>
 
         <div className="mt-6 px-3">
@@ -97,59 +86,53 @@ export function Sidebar({
             </span>
           </div>
           <div className="space-y-1">
-            {paymentProducts.map((item) => {
-              const isActive = item.label === active;
-              return (
-                <Link key={item.label} href={item.href}>
-                  <Button
-                    variant={isActive ? "secondary" : "ghost"}
-                    className={cn(
-                      "w-full justify-start gap-3 text-sidebar-foreground",
-                      isActive &&
-                        "bg-sidebar-accent text-sidebar-accent-foreground"
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {item.label}
-                  </Button>
-                </Link>
-              );
-            })}
+            {paymentProducts.map((item) => (
+              <Link key={item.label} href={item.href}>
+                <Button
+                  variant={isActiveLink(item.href) ? "secondary" : "ghost"}
+                  className={cn(
+                    "w-full justify-start gap-3",
+                    isActiveLink(item.href)
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground"
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Button>
+              </Link>
+            ))}
           </div>
         </div>
 
         {/* Account & Settings */}
         <div className="mt-6 px-3">
-          {(() => {
-            const isActive = active === "Account & Settings";
-            return (
-              <Link href="/settings">
-                <Button
-                  variant={isActive ? "secondary" : "ghost"}
-                  className={cn(
-                    "w-full justify-start gap-3 text-sidebar-foreground",
-                    isActive &&
-                      "bg-sidebar-accent text-sidebar-accent-foreground"
-                  )}
-                >
-                  <Settings className="h-4 w-4" />
-                  Account & Settings
-                </Button>
-              </Link>
-            );
-          })()}
+          <Link href="/settings">
+            <Button
+              variant={isActiveLink("/settings") ? "secondary" : "ghost"}
+              className={cn(
+                "w-full justify-start gap-3",
+                isActiveLink("/settings")
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground"
+              )}
+            >
+              <Settings className="h-4 w-4" />
+              Account & Settings
+            </Button>
+          </Link>
         </div>
 
         <div className="mt-auto px-3 py-4">
-      <Button
-        onClick={handleLogout}
-        variant="ghost"
-        className="w-full justify-start gap-3 text-red-600 hover:bg-red-50"
-      >
-        <LogOut className="h-4 w-4" />
-        Logout
-      </Button>
-    </div>
+          <Button
+            onClick={handleLogout}
+            variant="ghost"
+            className="w-full justify-start gap-3 text-red-600 hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
+        </div>
       </nav>
     </aside>
   );

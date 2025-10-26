@@ -10,6 +10,21 @@ export default function Signup() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
+  const [countryCode, setCountryCode] = useState("+91"); 
+
+
+  const countryCodes = [
+  { name: "United States", code: "+1" },
+  { name: "India", code: "+91" },
+  { name: "United Kingdom", code: "+44" },
+  { name: "Canada", code: "+1" },
+  { name: "Australia", code: "+61" },
+
+  
+  ];
+  
+
+
 
   const requestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +50,7 @@ export default function Signup() {
       setLoading(false);
     }
   };
+
 
   const verifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,25 +80,97 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-100 to-gray-200 px-4">
+      <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md">
         {step === 1 ? (
-          <form onSubmit={requestOtp} className="space-y-4">
-            <h2 className="text-2xl font-bold text-center">Signup</h2>
-            <input type="text" placeholder="Name" required value={name} onChange={e => setName(e.target.value)} className="input" />
-            <input type="email" placeholder="Email" required value={email} onChange={e => setEmail(e.target.value)} className="input" />
-            <input type="password" placeholder="Password" required value={password} onChange={e => setPassword(e.target.value)} className="input" />
-            <input type="tel" placeholder="Phone (with country code)" required value={phone} onChange={e => setPhone(e.target.value)} className="input" />
-            <button disabled={loading} className="btn">{loading ? "Sending OTP..." : "Request OTP"}</button>
+          <form onSubmit={requestOtp} className="space-y-6">
+            <h2 className="text-3xl font-extrabold text-center text-gray-800">Sign Up</h2>
+            <p className="text-center text-gray-500 text-sm">
+              Fill in your details to create an account
+            </p>
+
+            <input
+              type="text"
+              placeholder="Full Name"
+              required
+              value={name}
+              onChange={e => setName(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+            <input
+              type="email"
+              placeholder="Email Address"
+              required
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              required
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+
+            {/* Phone input with country code */}
+            <div className="flex space-x-2">
+              <select
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value)}
+                className="px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-white"
+              >
+                {countryCodes.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.name} ({country.code})
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="tel"
+                placeholder="Phone Number"
+                required
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+
+            <button
+              disabled={loading}
+              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? "Sending OTP..." : "Request OTP"}
+            </button>
           </form>
         ) : (
-          <form onSubmit={verifyOtp} className="space-y-4">
-            <h2 className="text-2xl font-bold text-center">Enter OTP</h2>
-            <input type="text" placeholder="6-digit OTP" required value={otp} onChange={e => setOtp(e.target.value)} className="input" />
-            <button disabled={loading} className="btn">{loading ? "Verifying..." : "Verify OTP"}</button>
+          <form onSubmit={verifyOtp} className="space-y-6">
+            <h2 className="text-3xl font-extrabold text-center text-gray-800">Verify OTP</h2>
+            <p className="text-center text-gray-500 text-sm">
+              Enter the 6-digit code sent to your phone/email
+            </p>
+
+            <input
+              type="text"
+              placeholder="6-digit OTP"
+              required
+              value={otp}
+              onChange={e => setOtp(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-center tracking-widest text-lg"
+            />
+
+            <button
+              disabled={loading}
+              className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? "Verifying..." : "Verify OTP"}
+            </button>
           </form>
         )}
       </div>
     </div>
   );
+
 }

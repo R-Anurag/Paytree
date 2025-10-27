@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   phone: { type: String, required: true },
   merchantId: { type: String, required: true },
+  tyltWalletAddress: { type: String, required: true },
   twoStepEnabled: { type: Boolean, default: false },
 }, { timestamps: true });
 

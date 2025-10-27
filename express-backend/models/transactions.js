@@ -7,6 +7,11 @@ const transactionSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    merchant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
     orderId: {
       type: String,
       required: true,
@@ -103,6 +108,15 @@ const transactionSchema = new mongoose.Schema(
     comments: {
       type: String,
     },
+    paymentType: {
+      type: String,
+      enum: ["paytree.me", "payment-link"],
+      required: true,
+    },
+    isSettled: {
+      type: Boolean,
+      default: false,
+    }
   },
   {
     timestamps: true,

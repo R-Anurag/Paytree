@@ -158,7 +158,6 @@ export default function TransactionsPage() {
 
       if (data.success) {
         setTransactions(data.data);
-        console.log("Fetched transactions:", data.data);
         setPagination(data.pagination);
         if (data.stats) setStats(data.stats);
       }
@@ -311,6 +310,11 @@ export default function TransactionsPage() {
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center justify-between">
               <span>Transactions</span>
+              <Link href="/payment-links/new">
+                <Button>
+                  Create Payment Link
+                </Button>
+              </Link>
               <div className="flex items-center gap-3 text-sm">
                 <Link href="#" className="text-primary">
                   Export

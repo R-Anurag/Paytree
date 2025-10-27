@@ -41,5 +41,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/settings/:path*"], // Protected routes
+  matcher: ["/((?!login|signup|api|_next|favicon.ico).*)"],
 };

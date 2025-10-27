@@ -111,7 +111,7 @@ const transactionSchema = new mongoose.Schema(
     paymentType: {
       type: String,
       enum: ["paytree.me", "payment-link"],
-      required: true,
+      required: true
     },
     isSettled: {
       type: Boolean,

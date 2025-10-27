@@ -13,12 +13,14 @@ import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT mi
 import Transaction from "./models/transactions.js";
 import fs from "fs";
 import path from "path";
+import cookieParser from "cookie-parser";
 
 const PORT = process.env.PORT || 8080;
 const isDev = process.env.NODE_ENV === "development";
 
 const app = express();
 
+app.use(cookieParser());
 // ✅ MongoDB connection
 mongoose
   .connect(process.env.MONGO_URI)
@@ -36,7 +38,7 @@ app.use(
 );
 
 // ✅ Use routes
-app.use("/api/user", userRoutes);
+app.use("/api/merchant", userRoutes);
 app.use("/api/auth", authRoutes); // ✅ fixed route prefix (had .api.auth)
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/payin", payInRoutes);

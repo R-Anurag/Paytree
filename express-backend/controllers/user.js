@@ -45,19 +45,40 @@ export const getUserBalance = async (req, res) => {
   }
 };
 
-export const getUserProfile = async (req, res) => {
-  const { username } = req.params;
+// controller for paytree.network/@username page
 
+export const getMerchantByUsername = async (req, res) => {
   try {
-    const user = await User.findOne({ username }).select(
-      "name username merchantId" // only public info
+    const { username } = req.params;
+    const cleanUsername = username.replace("@", "").toLowerCase();
+
+    const merchant = await User.findOne({ username: cleanUsername }).select(
+      "_id name username tyltWallets merchantId"
     );
 
-    if (!user) return res.status(404).json({ message: "User not found" });
+    if (!merchant) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Merchant not found" });
+    }
 
-    res.status(200).json(user);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+    // Ensure merchant has all 4 wallets
+    if (!merchant.tyltWallets || merchant.tyltWallets.length < 4) {
+      return res.status(400).json({
+        success: false,
+        message: "Merchant Tylt wallets are incomplete or missing",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      merchant,
+    });
+  } catch (error) {
+    console.error("❌ Error fetching merchant:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching merchant",
+    });
   }
 };

@@ -13,12 +13,14 @@ const client = twilio(accountSid, authToken);
 
 let otpStore = {}; // { phone: { otp, name, email, password, tyltWallets, lastSent } }
 
+// 🧠 Generate merchant ID
 function generateMerchantId(prefix = "PT") {
   const random = crypto.randomBytes(9).toString("base64")
     .replace(/\+/g, "0").replace(/\//g, "0").replace(/=/g, "");
   return prefix + random;
 }
 
+// 🧠 Generate unique username
 async function generateUsername(name) {
   const base = name.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
   let username = base;
@@ -30,7 +32,7 @@ async function generateUsername(name) {
   return username;
 }
 
-// ✅ Helper to send WhatsApp OTP
+// ✅ Helper: Send WhatsApp OTP via Twilio
 async function sendOtp(phone, otp) {
   await client.messages.create({
     from: `whatsapp:${process.env.TWILIO_WHATSAPP_NUMBER}`,
@@ -39,6 +41,19 @@ async function sendOtp(phone, otp) {
   });
 }
 
+// ✅ Utility: Cookie configuration based on environment
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProd, // true only in production
+    sameSite: isProd ? "none" : "lax", // lax = works on localhost
+    path: "/",
+    maxAge: 60 * 60 * 1000, // 1 hour
+  };
+}
+
+// ✅ Request OTP
 export const requestOtp = async (req, res) => {
   const { name, email, password, phone, tyltWallets } = req.body;
 
@@ -60,6 +75,7 @@ export const requestOtp = async (req, res) => {
   }
 };
 
+// ✅ Resend OTP
 export const resendOtp = async (req, res) => {
   const { phone } = req.body;
 
@@ -85,6 +101,7 @@ export const resendOtp = async (req, res) => {
   }
 };
 
+// ✅ Verify OTP → Signup
 export const verifyOtp = async (req, res) => {
   const { phone, otp } = req.body;
 
@@ -113,20 +130,15 @@ export const verifyOtp = async (req, res) => {
 
   delete otpStore[phone];
 
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "None",
-    maxAge: 60 * 60 * 1000,
-  });
+  res.cookie("token", token, getCookieOptions());
 
   res.status(201).json({
     message: "Signup successful",
-    token,
     user: { id: user._id, name: user.name, email: user.email, phone: user.phone },
   });
 };
 
+// ✅ Login
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -140,16 +152,10 @@ export const login = async (req, res) => {
       expiresIn: "1h",
     });
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "None",
-      maxAge: 60 * 60 * 1000,
-    });
+    res.cookie("token", token, getCookieOptions());
 
     res.status(200).json({
       message: "Login successful",
-      token,
       user: { id: user._id, name: user.name, email: user.email },
     });
   } catch (error) {
@@ -158,11 +164,8 @@ export const login = async (req, res) => {
   }
 };
 
+// ✅ Logout
 export const logout = (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: false,
-    sameSite: "None",
-  });
+  res.clearCookie("token", getCookieOptions());
   res.status(200).json({ message: "Logged out successfully" });
 };

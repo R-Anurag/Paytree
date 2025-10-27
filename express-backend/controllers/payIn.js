@@ -1,6 +1,9 @@
 import axios from "axios";
 import crypto from "crypto";
 import Transaction from "../models/transactions.js";
+import User from "../models/user.js";
+import { createPayInRequest } from "../utils/createPayInRequest.js";
+import { generatePaymentId } from "../utils/generatePaymentId.js";
 
 /**
  * Get single transaction by ID
@@ -33,113 +36,50 @@ export const getTransactionById = async (req, res) => {
   }
 };
 
-// Function to generate payment link ID
-function generatePaymentLinkId() {
-  const random = crypto.randomBytes(8).toString("base64url");
-  return `plink_${random}`;
-}
-
-export const createPayInRequest = async (req, res) => {
+export const paymentLinkCreatePayInRequest = async (req, res) => {
   try {
-    const apiKey = process.env.API_KEY;
-    const apiSecret = process.env.API_SECRET;
+    // Decode merchant ID from JWT (set in verifyToken middleware)
+    console.log("Request User:", req.user);
+    const merchantId = req.user.id;
+    if (!merchantId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized: Merchant ID missing in token",
+      });
+    }
 
-    console.log("Creating Pay-In Request with data:", req.body);
+    console.log("✅ Creating Pay-In for merchant:", merchantId);
+    console.log("🧾 Payload:", req.body);
 
-    const {
-      merchantOrderId,
-      baseAmount,
-      baseCurrency,
-      settledCurrency,
-      networkSymbol,
-      callBackUrl,
-      customerName,
-      customerEmail,
-      customerPhone,
-      comments ,
-    } = req.body;
+    // Combine merchant ID with client payload
+    const payload = { ...req.body, merchant: merchantId, paymentType: "payment-link"};
 
-    const requestBody = {
-      merchantOrderId,
-      baseAmount,
-      baseCurrency,
-      settledCurrency,
-      networkSymbol,
-      callBackUrl,
-      customerName,
-      comments,
-    };
+    // Call Tylt API + save transaction (handled inside createPayInRequest)
+    const result = await createPayInRequest(payload);
 
-    // Create signature
-    const rawPayload = JSON.stringify(requestBody);
-    const signature = crypto
-      .createHmac("sha256", apiSecret)
-      .update(rawPayload)
-      .digest("hex");
+    // Handle failure
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Tylt API Pay-In creation failed",
+        error: result.error,
+      });
+    }
 
-    const headers = {
-      "Content-Type": "application/json",
-      "X-TLP-APIKEY": apiKey,
-      "X-TLP-SIGNATURE": signature,
-    };
-
-    // Call Tylt API
-    const response = await axios.post(
-      "https://api.tylt.money/transactions/merchant/createPayinRequest",
-      rawPayload,
-      { headers }
-    );
-
-    const data = response.data?.data;
-    if (!data) throw new Error("Invalid response from Tylt API");
-
-    // Generate custom paymentId
-    const paymentId = generatePaymentLinkId();
-
-    // Create new transaction document
-    const transactionDoc = new Transaction({
-      paymentId,
-      orderId: data.orderId,
-      merchantOrderId: data.merchantOrderId,
-      baseAmount: data.baseAmount,
-      baseCurrency: data.baseCurrency,
-      settledCurrency: data.settledCurrency,
-      settledAmountRequested: data.settledAmountRequested,
-      settledAmountReceived: data.settledAmountReceived,
-      settledAmountCredited: data.settledAmountCredited,
-      commission: data.commission,
-      network: data.network,
-      depositAddress: data.depositAddress,
-      status: data.status,
-      paymentURL: data.paymentURL,
-      redirectURL: data.redirectURL,
-      transactions: data.transactions || [],
-      expiresAt: data.expiresAt,
-      isFinal: !!data.isFinal,
-      isCredited: !!data.isCredited,
-      customerName: data.customerName,
-      customerEmail,
-      customerPhone,
-      comments: data.comments,
-    });
-
-    await transactionDoc.save();
-
-    console.log("✅ Payment Document Saved:", transactionDoc.paymentId);
-
+    // ✅ Success
     return res.status(200).json({
       success: true,
       message: "Pay-In Request created successfully",
-      paymentPage: data.paymentURL,
-      paymentId: paymentId,
-      orderDetails: data,
+      paymentPage: result.data?.paymentURL,
+      paymentId: result.paymentId,
+      orderDetails: result.data,
     });
   } catch (error) {
-    console.error("❌ Error Creating Pay-In Request:", error.response?.data || error.message);
+    console.error("❌ Error Creating Pay-In Request:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to create Pay-In Request",
-      error: error.response?.data || error.message,
+      error: error.message,
     });
   }
 };

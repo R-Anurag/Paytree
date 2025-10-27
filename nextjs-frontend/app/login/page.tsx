@@ -22,9 +22,8 @@ const AuthFrontend: FC = () => {
 
       const data = await res.json();
 
-      if (res.ok && data.token) {
-        // Save JWT token in localStorage
-        localStorage.setItem("token", data.token);
+      if (res.ok) {
+        // console.log("Login successful:", data);
         alert("Login successful!");
         window.location.href = "/home"; // redirect to home page
       } else {

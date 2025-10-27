@@ -1,9 +1,10 @@
 import express from "express";
-import { createPayInRequest, getPayInTransactionInformation } from "../controllers/payin.js";
+import { verifyToken } from "../middleware/verifyToken.js";
+import { paymentLinkCreatePayInRequest, getPayInTransactionInformation } from "../controllers/payIn.js";
 
 const router = express.Router();
 
 router.get("/:id", getPayInTransactionInformation);
-router.post("/", createPayInRequest);
+router.post("/", verifyToken, paymentLinkCreatePayInRequest);
 
 export default router;

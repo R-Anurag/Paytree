@@ -62,13 +62,14 @@ const lastWeek = [
 ];
 
 export default function HomePage() {
+  console.log(document.cookie);
   const [balances, setBalances] = useState<BalanceItem[]>([]);
 
   useEffect(() => {
     async function fetchBalance() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/user/balance`,
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/merchant/balance`,
           {
             method: "GET",
             headers: {
@@ -84,10 +85,8 @@ export default function HomePage() {
         // ✅ Adjust to actual API response structure
         if (data.data && Array.isArray(data.data)) {
           setBalances(data.data);
-          console.log("Fetched balance data:", data.data);
         } else if (data.success && Array.isArray(data.balanceData)) {
           setBalances(data.balanceData);
-          console.log("Fetched balance data:", data.balanceData);
         } else {
           console.error("Invalid balance data:", data);
         }

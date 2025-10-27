@@ -11,6 +11,7 @@ export const createPayInRequest = async (payload) => {
     const apiSecret = process.env.API_SECRET;
 
     const rawPayload = JSON.stringify(payload);
+    console.log("Raw Payload:", rawPayload);
     const signature = crypto
       .createHmac("sha256", apiSecret)
       .update(rawPayload)

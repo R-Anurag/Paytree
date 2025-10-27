@@ -52,7 +52,7 @@ export const paymentLinkCreatePayInRequest = async (req, res) => {
     console.log("🧾 Payload:", req.body);
 
     // Combine merchant ID with client payload
-    const payload = { ...req.body, merchant: merchantId, paymentType: "payment-link", callBackURL: `${process.env.BACKEND_URL}/api/tylt/callback` };
+    const payload = { ...req.body, merchant: merchantId, paymentType: "payment-link", callBackUrl: `${process.env.BACKEND_URL}/api/tylt/webhook` };
 
     // Call Tylt API + save transaction (handled inside createPayInRequest)
     const result = await createPayInRequest(payload);
@@ -181,7 +181,7 @@ export const paytreeMeCreatePayInRequest = async (req, res) => {
       customerName,
       comments,
       paymentType: "paytree.me",
-      callBackURL: `${process.env.BACKEND_URL}/api/payIn/callback`,
+      callBackURL: `${process.env.BACKEND_URL}/api/tylt/callback`,
     };
     console.log("✅ PaytreeMe Payload:", payload);
 

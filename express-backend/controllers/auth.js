@@ -6,106 +6,119 @@ import crypto from "crypto";
 import dotenv from "dotenv";
 
 dotenv.config();
+
 const accountSid = process.env.TWILIO_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const client = twilio(accountSid, authToken);
 
-let otpStore = {}; // temporary store for OTPs { phone: { otp, name, email, password } }
+let otpStore = {}; // { phone: { otp, name, email, password, tyltWallets, lastSent } }
 
 function generateMerchantId(prefix = "PT") {
-  // Generate 9 random bytes -> 12 base62 chars
   const random = crypto.randomBytes(9).toString("base64")
-    .replace(/\+/g, "0") // replace non-alphanumeric
-    .replace(/\//g, "0")
-    .replace(/=/g, ""); 
-
+    .replace(/\+/g, "0").replace(/\//g, "0").replace(/=/g, "");
   return prefix + random;
 }
 
-// Helper to generate a unique username from name
 async function generateUsername(name) {
-  const base = name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, ""); // keep only alphanumeric
-
+  const base = name.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
   let username = base;
   let count = 0;
-
-  // Check uniqueness in DB
   while (await User.findOne({ username })) {
     count++;
     username = `${base}${count}`;
   }
-
   return username;
 }
 
+// ✅ Helper to send WhatsApp OTP
+async function sendOtp(phone, otp) {
+  await client.messages.create({
+    from: `whatsapp:${process.env.TWILIO_WHATSAPP_NUMBER}`,
+    to: `whatsapp:${phone}`,
+    body: `Welcome to PayTree 🌳\nYour OTP is: ${otp}\nIt is valid for 5 minutes.`,
+  });
+}
+
 export const requestOtp = async (req, res) => {
-  const { name, email, password, phone } = req.body;
+  const { name, email, password, phone, tyltWallets } = req.body;
 
-  // Check if user already exists
+  if (!tyltWallets || tyltWallets.length !== 4)
+    return res.status(400).json({ message: "All 4 Tylt wallet addresses are required" });
+
   const existingUser = await User.findOne({ email });
-  if (existingUser)
-    return res.status(400).json({ message: "User already exists" });
+  if (existingUser) return res.status(400).json({ message: "User already exists" });
 
-  // Generate 6-digit OTP
   const otp = Math.floor(100000 + Math.random() * 900000);
+  otpStore[phone] = { otp, name, email, password, tyltWallets, lastSent: Date.now() };
 
-  // Store OTP temporarily
-  otpStore[phone] = { otp, name, email, password };
-
-  // Send OTP via WhatsApp
   try {
-    await client.messages.create({
-      from: `whatsapp:${process.env.TWILIO_WHATSAPP_NUMBER}`, // Twilio sandbox number
-      to: `whatsapp:${phone}`,
-      body: `Welcome to PayTree \n Your signup OTP is: ${otp}`,
-    });
-
+    await sendOtp(phone, otp);
     res.status(200).json({ message: "OTP sent successfully" });
   } catch (err) {
-    console.error(err);
+    console.error("Twilio error:", err);
     res.status(500).json({ message: "Failed to send OTP" });
+  }
+};
+
+export const resendOtp = async (req, res) => {
+  const { phone } = req.body;
+
+  if (!otpStore[phone])
+    return res.status(400).json({ message: "OTP not requested yet" });
+
+  const { lastSent } = otpStore[phone];
+  const now = Date.now();
+
+  if (now - lastSent < 60 * 1000)
+    return res.status(429).json({ message: "Please wait 60 seconds before requesting again" });
+
+  const otp = Math.floor(100000 + Math.random() * 900000);
+  otpStore[phone].otp = otp;
+  otpStore[phone].lastSent = now;
+
+  try {
+    await sendOtp(phone, otp);
+    res.status(200).json({ message: "OTP resent successfully" });
+  } catch (err) {
+    console.error("Resend OTP Error:", err);
+    res.status(500).json({ message: "Failed to resend OTP" });
   }
 };
 
 export const verifyOtp = async (req, res) => {
   const { phone, otp } = req.body;
 
-  if (!otpStore[phone])
-    return res.status(400).json({ message: "OTP not requested" });
-
+  if (!otpStore[phone]) return res.status(400).json({ message: "OTP not requested" });
   if (parseInt(otp) !== otpStore[phone].otp)
     return res.status(400).json({ message: "Invalid OTP" });
 
-  const { name, email, password } = otpStore[phone];
-
-  // Hash password
+  const { name, email, password, tyltWallets } = otpStore[phone];
   const hashedPassword = await bcrypt.hash(password, 10);
-
   const merchantId = generateMerchantId();
   const username = await generateUsername(name);
 
-  // Create user
-  const user = await User.create({ name, username, email, password: hashedPassword, phone, merchantId });
+  const user = await User.create({
+    name,
+    username,
+    email,
+    password: hashedPassword,
+    phone,
+    merchantId,
+    tyltWallets,
+  });
 
-  // Generate token
-  const token = jwt.sign(
-    { id: user._id, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: "1h" }
-  );
+  const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+    expiresIn: "1h",
+  });
 
-  // Clear OTP store
   delete otpStore[phone];
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: false, // Set to false for HTTP in development
-      sameSite: "None", // Explicitly set to None for cross-site requests in development
-      maxAge: 60 * 60 * 1000,
-    });
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: false,
+    sameSite: "None",
+    maxAge: 60 * 60 * 1000,
+  });
 
   res.status(201).json({
     message: "Signup successful",
@@ -117,28 +130,21 @@ export const verifyOtp = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    // Find user
     const user = await User.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    // Compare passwords
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
-      return res.status(400).json({ message: "Invalid credentials" });
+    if (!isMatch) return res.status(400).json({ message: "Invalid credentials" });
 
-    // Generate token
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
-    );
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // Set to false for HTTP in development
-      sameSite: "None", // Explicitly set to None for cross-site requests in development
-      maxAge: 60 * 60 * 1000, // 1 hour
+      secure: false,
+      sameSite: "None",
+      maxAge: 60 * 60 * 1000,
     });
 
     res.status(200).json({
@@ -155,8 +161,8 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false, // Set to false for HTTP in development
-    sameSite: "None", // Explicitly set to None for cross-site requests in development
+    secure: false,
+    sameSite: "None",
   });
   res.status(200).json({ message: "Logged out successfully" });
 };

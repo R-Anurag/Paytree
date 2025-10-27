@@ -19,7 +19,7 @@ interface SettlementItem {
 const mockSettlements: SettlementItem[] = [
   {
     id: "M001",
-    merchant: "TechStore Inc",
+    merchant: "ANEESH TECH PVT LTD",
     transactionCount: 1247,
     grossVolume: "$2.4M",
     fees: "$24K",

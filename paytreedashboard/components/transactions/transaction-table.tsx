@@ -23,7 +23,7 @@ const mockTransactions: Transaction[] = [
   {
     id: "TXN-10001",
     timestamp: "2024-03-20 14:32:15",
-    merchant: "TechStore Inc",
+    merchant: "Aneesg",
     customerId: "CUST-***2847",
     amount: "$2,450.00",
     currency: "USD",

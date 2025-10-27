@@ -18,7 +18,7 @@ export function MerchantDetailPanel({ merchantId, onClose }: MerchantDetailPanel
   // Mock merchant data
   const merchant = {
     id: merchantId,
-    name: "TechStore Inc",
+  name: "ANEESH TECH PVT LTD",
     email: "contact@techstore.com",
     status: "active",
     kycStatus: "approved",
@@ -33,9 +33,7 @@ export function MerchantDetailPanel({ merchantId, onClose }: MerchantDetailPanel
     webhookUrl: "https://api.techstore.com/webhooks/pay-trae",
     rateLimit: "10,000 req/min",
     transactions: [
-      { id: "TXN-001", amount: "$2,450", status: "completed", date: "2024-03-20" },
-      { id: "TXN-002", amount: "$1,200", status: "completed", date: "2024-03-20" },
-      { id: "TXN-003", amount: "$3,800", status: "completed", date: "2024-03-19" },
+      
     ],
   }
 
@@ -73,7 +71,6 @@ export function MerchantDetailPanel({ merchantId, onClose }: MerchantDetailPanel
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="financial">Financial</TabsTrigger>
             <TabsTrigger value="api">API</TabsTrigger>
-            <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
           <TabsContent value="financial" className="space-y-3">
@@ -119,12 +116,8 @@ export function MerchantDetailPanel({ merchantId, onClose }: MerchantDetailPanel
               <p className="text-xs text-foreground break-all">{merchant.webhookUrl}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Rate Limit</p>
-              <p className="text-sm text-foreground">{merchant.rateLimit}</p>
             </div>
-            <Button variant="outline" size="sm" className="w-full bg-transparent">
-              Regenerate API Key
-            </Button>
+  
           </TabsContent>
 
           <TabsContent value="activity" className="space-y-2">
@@ -146,15 +139,9 @@ export function MerchantDetailPanel({ merchantId, onClose }: MerchantDetailPanel
           </TabsContent>
         </Tabs>
 
-        {/* Quick Actions */}
+        {/* Quick Actions   merchant page details*/}
         <div className="pt-4 border-t border-border space-y-2">
-          <Button variant="outline" size="sm" className="w-full bg-transparent">
-            Edit Merchant
-          </Button>
-          <Button variant="outline" size="sm" className="w-full bg-transparent">
-            Suspend Account
-          </Button>
-          <Button variant="outline" size="sm" className="w-full bg-transparent">
+          <Button variant="outline" size="sm" className="w-full bg-transparent">  
             View Full Report
           </Button>
         </div>

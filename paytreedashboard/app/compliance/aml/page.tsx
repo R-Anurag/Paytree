@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 
 export default function AMLMonitoringPage() {
   const alerts = [
-    { id: "AML-001", merchant: "TechStore Inc", type: "High Transaction Volume", risk: "Medium", date: "2024-03-19" },
+    { id: "AML-001", merchant: "ANEESH ", type: "High Transaction Volume", risk: "Medium", date: "2024-03-19" },
     { id: "AML-002", merchant: "Digital Services", type: "Unusual Pattern", risk: "High", date: "2024-03-18" },
     {
       id: "AML-003",

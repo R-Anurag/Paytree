@@ -214,7 +214,7 @@ export function AdminPlatformStats() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="w-5 h-5" />
-            Recent Activity
+            Recent 
           </CardTitle>
         </CardHeader>
         <CardContent>

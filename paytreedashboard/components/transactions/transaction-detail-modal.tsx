@@ -18,7 +18,7 @@ export function TransactionDetailModal({ transactionId, onClose }: TransactionDe
   // Mock transaction data
   const transaction = {
     id: transactionId,
-    merchant: "TechStore Inc",
+    merchant: "ANEESH",
     customer: "CUST-***2847",
     amount: "$2,450.00",
     crypto: "BTC",

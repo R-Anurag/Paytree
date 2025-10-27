@@ -52,7 +52,7 @@ export const paymentLinkCreatePayInRequest = async (req, res) => {
     console.log("🧾 Payload:", req.body);
 
     // Combine merchant ID with client payload
-    const payload = { ...req.body, merchant: merchantId, paymentType: "payment-link"};
+    const payload = { ...req.body, merchant: merchantId, paymentType: "payment-link", callBackURL: `${process.env.BACKEND_URL}/api/tylt/callback` };
 
     // Call Tylt API + save transaction (handled inside createPayInRequest)
     const result = await createPayInRequest(payload);
@@ -142,6 +142,69 @@ export const getPayInTransactionInformation = async (req, res) => {
       success: false,
       message: "Failed to fetch Pay-In transaction details",
       error: error.response ? error.response.data : error.message,
+    });
+  }
+};
+
+export const paytreeMeCreatePayInRequest = async (req, res) => {
+  try {
+    const {
+      merchant,
+      baseAmount,
+      baseCurrency,
+      settledCurrency,
+      networkSymbol,
+      customerName,
+      comments,
+    } = req.body;
+
+    if (
+      !merchant ||
+      !baseAmount ||
+      !baseCurrency ||
+      !settledCurrency ||
+      !networkSymbol
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required fields",
+      });
+    }
+
+    const payload = {
+      merchant,
+      merchantOrderId: `order-${Date.now()}`,
+      baseAmount: baseAmount.toString(),
+      baseCurrency,
+      settledCurrency,
+      networkSymbol,
+      customerName,
+      comments,
+      paymentType: "paytree.me",
+      callBackURL: `${process.env.BACKEND_URL}/api/payIn/callback`,
+    };
+    console.log("✅ PaytreeMe Payload:", payload);
+
+    const response = await createPayInRequest(payload);
+
+    if (!response.success) {
+      return res.status(500).json({
+        success: false,
+        message: "Payment creation failed",
+        error: response.error,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      paymentId: response.paymentId,
+      data: response.data,
+    });
+  } catch (err) {
+    console.error("❌ PaytreeMe Controller Error:", err.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
     });
   }
 };

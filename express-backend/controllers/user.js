@@ -50,9 +50,8 @@ export const getUserBalance = async (req, res) => {
 export const getMerchantByUsername = async (req, res) => {
   try {
     const { username } = req.params;
-    const cleanUsername = username.replace("@", "").toLowerCase();
 
-    const merchant = await User.findOne({ username: cleanUsername }).select(
+    const merchant = await User.findOne({ username }).select(
       "_id name username tyltWallets merchantId"
     );
 
@@ -72,7 +71,10 @@ export const getMerchantByUsername = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      merchant,
+      merchant:{
+        id: merchant._id,
+        name: merchant.name,
+      },
     });
   } catch (error) {
     console.error("❌ Error fetching merchant:", error);

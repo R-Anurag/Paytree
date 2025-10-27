@@ -6,9 +6,9 @@ import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
-  generator: "v0.app",
+  title: "Paytree.network",
+  description: "Bytedocker payment aggregator",
+
 };
 
 export default function RootLayout({

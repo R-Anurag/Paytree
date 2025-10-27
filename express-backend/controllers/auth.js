@@ -100,12 +100,12 @@ export const verifyOtp = async (req, res) => {
   // Clear OTP store
   delete otpStore[phone];
 
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production"? "lax": "Strict",
-    maxAge: 60 * 60 * 1000,
-  });
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false, // Set to false for HTTP in development
+      sameSite: "None", // Explicitly set to None for cross-site requests in development
+      maxAge: 60 * 60 * 1000,
+    });
 
   res.status(201).json({
     message: "Signup successful",
@@ -136,8 +136,8 @@ export const login = async (req, res) => {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production"? "lax": "Strict",
+      secure: false, // Set to false for HTTP in development
+      sameSite: "None", // Explicitly set to None for cross-site requests in development
       maxAge: 60 * 60 * 1000, // 1 hour
     });
 
@@ -155,8 +155,8 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production"? "lax": "Strict",
+    secure: false, // Set to false for HTTP in development
+    sameSite: "None", // Explicitly set to None for cross-site requests in development
   });
   res.status(200).json({ message: "Logged out successfully" });
 };

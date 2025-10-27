@@ -17,7 +17,7 @@ const tyltWalletSchema = new mongoose.Schema({
 const userSchema = new mongoose.Schema(
   {
     name: { type: String },
-    username: { type: String },
+    username: { type: String, unique: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     phone: { type: String, required: true },

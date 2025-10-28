@@ -1,0 +1,21 @@
+{
+  "name": "paytree-admin-backend",
+  "version": "1.0.0",
+  "description": "Dedicated admin backend for Paytree dashboard",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "mongoose": "^8.19.2",
+    "dotenv": "^17.2.3",
+    "axios": "^1.12.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

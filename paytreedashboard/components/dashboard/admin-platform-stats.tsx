@@ -43,12 +43,47 @@ interface RecentActivity {
   }
 }
 
-const API_BASE = "http://localhost:8080/api"
+import { API_CONFIG } from "@/lib/config"
+import { useTransactions } from "@/context/TransactionContext"
+import { useMemo } from "react"
+
+const API_BASE = API_CONFIG.ADMIN_BASE_URL
 
 export function AdminPlatformStats() {
   const [stats, setStats] = useState<PlatformStats | null>(null)
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])
   const [loading, setLoading] = useState(true)
+  const { transactions } = useTransactions()
+
+  // Calculate stats from transactions if API fails
+  const calculatedStats = useMemo(() => {
+    if (!transactions.length) return null
+    
+    const totalTransactions = transactions.length
+    const totalVolume = transactions.reduce((sum, tx) => sum + tx.baseAmount, 0)
+    const avgTransaction = totalVolume / totalTransactions
+    
+    const statusCounts = transactions.reduce((acc, tx) => {
+      const status = tx.status.toLowerCase()
+      acc[status] = (acc[status] || 0) + 1
+      return acc
+    }, {} as any)
+    
+    const completed = statusCounts.completed || 0
+    const pending = statusCounts.pending || 0
+    const expired = statusCounts.expired || 0
+    
+    return {
+      totalTransactions,
+      totalMerchants: 1, // Will be overridden by API
+      activeMerchants: 1,
+      blockedMerchants: 0,
+      totalVolume,
+      avgTransaction,
+      statusBreakdown: { completed, pending, expired },
+      successRate: totalTransactions > 0 ? ((completed / totalTransactions) * 100).toFixed(2) : '0'
+    }
+  }, [transactions])
 
   const fetchStats = async () => {
     try {
@@ -60,7 +95,11 @@ export function AdminPlatformStats() {
         setRecentActivity(data.recentActivity)
       }
     } catch (error) {
-      console.error("Error fetching platform stats:", error)
+      console.error("AdminPlatformStats Error:", {
+        url: `${API_BASE}/admin/stats`,
+        error: error.message,
+        type: error.name
+      })
     } finally {
       setLoading(false)
     }
@@ -73,7 +112,9 @@ export function AdminPlatformStats() {
     return () => clearInterval(interval)
   }, [])
 
-  if (loading || !stats) {
+  const displayStats = stats || calculatedStats
+  
+  if (loading || !displayStats) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (
@@ -112,9 +153,9 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Merchants</p>
-                <p className="text-2xl font-bold text-foreground">{stats.totalMerchants.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-foreground">{displayStats.totalMerchants.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {stats.activeMerchants} active, {stats.blockedMerchants} blocked
+                  {displayStats.activeMerchants} active, {displayStats.blockedMerchants} blocked
                 </p>
               </div>
               <Users className="w-8 h-8 text-primary" />
@@ -127,9 +168,9 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Volume</p>
-                <p className="text-2xl font-bold text-foreground">${stats.totalVolume.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-foreground">${displayStats.totalVolume.toLocaleString()}</p>
                 <p className="text-xs text-green-500 mt-1">
-                  {stats.successRate}% success rate
+                  {displayStats.successRate}% success rate
                 </p>
               </div>
               <DollarSign className="w-8 h-8 text-green-500" />
@@ -142,9 +183,9 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Transactions</p>
-                <p className="text-2xl font-bold text-foreground">{stats.totalTransactions.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-foreground">{displayStats.totalTransactions.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  ${stats.avgTransaction.toFixed(2)} avg
+                  ${displayStats.avgTransaction.toFixed(2)} avg
                 </p>
               </div>
               <CreditCard className="w-8 h-8 text-blue-500" />
@@ -158,10 +199,10 @@ export function AdminPlatformStats() {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Issues</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {stats.statusBreakdown.pending + stats.statusBreakdown.expired}
+                  {displayStats.statusBreakdown.pending + displayStats.statusBreakdown.expired}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {stats.statusBreakdown.pending} pending, {stats.statusBreakdown.expired} expired
+                  {displayStats.statusBreakdown.pending} pending, {displayStats.statusBreakdown.expired} expired
                 </p>
               </div>
               <AlertTriangle className="w-8 h-8 text-yellow-500" />
@@ -177,7 +218,7 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Completed</p>
-                <p className="text-xl font-bold text-green-500">{stats.statusBreakdown.completed.toLocaleString()}</p>
+                <p className="text-xl font-bold text-green-500">{displayStats.statusBreakdown.completed.toLocaleString()}</p>
               </div>
               <CheckCircle className="w-6 h-6 text-green-500" />
             </div>
@@ -189,7 +230,7 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Pending</p>
-                <p className="text-xl font-bold text-yellow-500">{stats.statusBreakdown.pending.toLocaleString()}</p>
+                <p className="text-xl font-bold text-yellow-500">{displayStats.statusBreakdown.pending.toLocaleString()}</p>
               </div>
               <Clock className="w-6 h-6 text-yellow-500" />
             </div>
@@ -201,7 +242,7 @@ export function AdminPlatformStats() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Expired</p>
-                <p className="text-xl font-bold text-red-500">{stats.statusBreakdown.expired.toLocaleString()}</p>
+                <p className="text-xl font-bold text-red-500">{displayStats.statusBreakdown.expired.toLocaleString()}</p>
               </div>
               <XCircle className="w-6 h-6 text-red-500" />
             </div>

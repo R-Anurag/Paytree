@@ -27,7 +27,9 @@ interface Merchant {
   }
 }
 
-const API_BASE = "http://localhost:8080/api"
+import { API_CONFIG } from "@/lib/config"
+
+const API_BASE = API_CONFIG.ADMIN_BASE_URL
 
 function getStatusBadge(status: string) {
   switch (status) {

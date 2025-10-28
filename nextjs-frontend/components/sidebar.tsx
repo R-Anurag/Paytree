@@ -33,7 +33,10 @@ export function Sidebar() {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch(`http://localhost:8080/api/auth/logout`, { method: "POST" });
+      const res = await fetch(`http://localhost:8080/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
       if (res.ok) {
         router.replace("/login"); // redirect to login page
       }

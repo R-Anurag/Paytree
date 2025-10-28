@@ -125,8 +125,8 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
   }
 
   return (
-    <Card className="bg-card border-border">
-      <CardHeader>
+    <Card className="bg-card border-border h-full flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle>Merchant Directory</CardTitle>
           <Button onClick={fetchMerchants} variant="outline" size="sm" disabled={loading}>
@@ -134,9 +134,9 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="flex-1 flex flex-col space-y-4 min-h-0">
         {/* Search and Filters */}
-        <div className="flex gap-2 items-center">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-2 sm:items-center">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -148,24 +148,26 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
             />
           </div>
           
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="blocked">Blocked</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex gap-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="blocked">Blocked</SelectItem>
+              </SelectContent>
+            </Select>
 
-          <Button onClick={handleSearch} size="sm" disabled={loading}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-          </Button>
+            <Button onClick={handleSearch} size="sm" disabled={loading}>
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            </Button>
+          </div>
         </div>
 
-        {/* Merchant Table */}
-        <div className="overflow-x-auto">
+        {/* Desktop Table View */}
+        <div className="hidden lg:block flex-1 overflow-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -193,7 +195,12 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
                   </td>
                   <td className="py-3 px-4">{getStatusBadge(merchant.status)}</td>
                   <td className="py-3 px-4 text-right font-semibold text-foreground">
-                    ${merchant.stats.totalVolume.toFixed(2)}
+                    ${merchant.stats.totalVolume >= 1000000 
+                      ? (merchant.stats.totalVolume / 1000000).toFixed(1) + 'M'
+                      : merchant.stats.totalVolume >= 1000
+                      ? (merchant.stats.totalVolume / 1000).toFixed(0) + 'K'
+                      : merchant.stats.totalVolume.toFixed(0)
+                    }
                   </td>
                   <td className="py-3 px-4 text-right text-foreground">
                     <div>
@@ -237,12 +244,82 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
           </table>
         </div>
 
+        {/* Mobile Card View */}
+        <div className="lg:hidden flex-1 overflow-y-auto space-y-3">
+          {merchants.map((merchant) => (
+            <Card 
+              key={merchant._id} 
+              className="cursor-pointer hover:bg-secondary/30 transition-colors"
+              onClick={() => onSelectMerchant(merchant._id)}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-foreground truncate">{merchant.name}</h3>
+                    <p className="text-sm text-muted-foreground truncate">{merchant.email}</p>
+                    <p className="text-xs text-muted-foreground">ID: {merchant.merchantId}</p>
+                  </div>
+                  <div className="flex items-center gap-2 ml-3">
+                    {getStatusBadge(merchant.status)}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleMerchantStatus(merchant._id, merchant.status)
+                      }}
+                      className={merchant.status === 'active' ? 'text-red-500 hover:text-red-600' : 'text-green-500 hover:text-green-600'}
+                    >
+                      {merchant.status === 'active' ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Volume</p>
+                    <p className="font-semibold text-foreground">
+                      ${merchant.stats.totalVolume >= 1000000 
+                        ? (merchant.stats.totalVolume / 1000000).toFixed(1) + 'M'
+                        : merchant.stats.totalVolume >= 1000
+                        ? (merchant.stats.totalVolume / 1000).toFixed(0) + 'K'
+                        : merchant.stats.totalVolume.toFixed(0)
+                      }
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Transactions</p>
+                    <p className="font-semibold text-foreground">{merchant.stats.totalTransactions.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{merchant.stats.completedCount} completed</p>
+                  </div>
+                </div>
+                
+                <div className="mt-3 pt-3 border-t border-border flex justify-between items-center">
+                  <p className="text-xs text-muted-foreground">
+                    Joined: {new Date(merchant.createdAt).toLocaleDateString()}
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onSelectMerchant(merchant._id)
+                    }}
+                  >
+                    View Details
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
         {/* Pagination */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
-          <p className="text-sm text-muted-foreground">
+        <div className="flex-shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
+          <p className="text-sm text-muted-foreground order-2 sm:order-1">
             Showing {merchants.length} of {totalCount} merchants
           </p>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center order-1 sm:order-2">
             <Button 
               variant="outline" 
               size="sm" 
@@ -251,7 +328,7 @@ export function AdminMerchantDirectory({ onSelectMerchant }: { onSelectMerchant:
             >
               Previous
             </Button>
-            <span className="px-3 py-1 text-sm">
+            <span className="px-3 py-1 text-sm whitespace-nowrap">
               Page {page} of {Math.ceil(totalCount / limit)}
             </span>
             <Button 

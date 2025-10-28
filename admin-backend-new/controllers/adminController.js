@@ -175,25 +175,71 @@ export const getMerchantById = async (req, res) => {
       });
     }
 
-    const stats = await Transaction.aggregate([
-      { $match: { merchant: merchant._id } },
-      {
-        $group: {
-          _id: null,
-          totalTransactions: { $sum: 1 },
-          totalVolume: { $sum: { $toDouble: '$baseAmount' } },
-          completedCount: {
-            $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] }
-          },
-          pendingCount: {
-            $sum: { $cond: [{ $eq: ['$status', 'Pending'] }, 1, 0] }
-          },
-          expiredCount: {
-            $sum: { $cond: [{ $eq: ['$status', 'Expired'] }, 1, 0] }
+    // Calculate current month date range
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+    console.log(`\n=== MERCHANT VOLUME CALCULATION DEBUG ===`);
+    console.log(`Merchant ID: ${merchantId}`);
+    console.log(`Merchant Name: ${merchant.name}`);
+    console.log(`Current Month Range: ${monthStart.toISOString()} to ${monthEnd.toISOString()}`);
+
+    const [stats, monthlyStats] = await Promise.all([
+      // Total stats (existing)
+      Transaction.aggregate([
+        { $match: { merchant: merchant._id } },
+        {
+          $group: {
+            _id: null,
+            totalTransactions: { $sum: 1 },
+            totalVolume: { $sum: { $toDouble: '$baseAmount' } },
+            completedCount: {
+              $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] }
+            },
+            pendingCount: {
+              $sum: { $cond: [{ $eq: ['$status', 'Pending'] }, 1, 0] }
+            },
+            expiredCount: {
+              $sum: { $cond: [{ $eq: ['$status', 'Expired'] }, 1, 0] }
+            }
           }
         }
-      }
+      ]),
+      // Monthly stats (new)
+      Transaction.aggregate([
+        { 
+          $match: { 
+            merchant: merchant._id,
+            createdAt: { $gte: monthStart, $lte: monthEnd }
+          }
+        },
+        {
+          $group: {
+            _id: null,
+            monthlyVolume: { $sum: { $toDouble: '$baseAmount' } },
+            monthlyTransactions: { $sum: 1 }
+          }
+        }
+      ])
     ]);
+
+    console.log('\n--- RAW AGGREGATION RESULTS ---');
+    console.log('Total Stats:', stats[0]);
+    console.log('Monthly Stats:', monthlyStats[0]);
+
+    const totalVol = stats[0]?.totalVolume || 0;
+    const monthlyVol = monthlyStats[0]?.monthlyVolume || 0;
+    const totalTxns = stats[0]?.totalTransactions || 1;
+
+    console.log('\n--- CALCULATED VALUES ---');
+    console.log(`Raw Total Volume: ${totalVol}`);
+    console.log(`Raw Monthly Volume: ${monthlyVol}`);
+    console.log(`Total Transactions: ${totalTxns}`);
+    console.log(`Formatted Total Volume: $${(totalVol / 1000000).toFixed(1)}M`);
+    console.log(`Formatted Monthly Volume: $${(monthlyVol / 1000).toFixed(0)}K`);
+    console.log(`Formatted Avg Transaction: $${(totalVol / totalTxns).toFixed(0)}`);
+    console.log('==========================================\n');
 
     const recentTransactions = await Transaction.find({ merchant: merchant._id })
       .sort({ createdAt: -1 })
@@ -209,9 +255,9 @@ export const getMerchantById = async (req, res) => {
       kycStatus: 'approved', // Default for now
       businessType: 'E-Commerce', // Default for now
       registrationDate: merchant.createdAt?.toISOString().split('T')[0] || '',
-      volume: `$${((stats[0]?.totalVolume || 0) / 1000000).toFixed(1)}M`,
-      monthlyVolume: `$${((stats[0]?.totalVolume || 0) / 12 / 1000).toFixed(0)}K`,
-      avgTransactionSize: `$${((stats[0]?.totalVolume || 0) / (stats[0]?.totalTransactions || 1)).toFixed(0)}`,
+      volume: `$${(totalVol / 1000000).toFixed(1)}M`,
+      monthlyVolume: `$${(monthlyVol / 1000).toFixed(0)}K`,
+      avgTransactionSize: `$${(totalVol / totalTxns).toFixed(0)}`,
       settlementSchedule: 'Daily',
       settlementMethod: 'Bank Transfer',
       apiKey: 'sk_live_' + merchant.merchantId,

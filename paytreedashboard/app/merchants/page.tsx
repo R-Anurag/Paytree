@@ -18,12 +18,12 @@ export default function MerchantsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-12rem)]">
+          <div className="lg:col-span-2 h-full">
             <AdminMerchantDirectory onSelectMerchant={setSelectedMerchant} />
           </div>
           {selectedMerchant && (
-            <div>
+            <div className="h-full">
               <MerchantDetailPanel merchantId={selectedMerchant} onClose={() => setSelectedMerchant(null)} />
             </div>
           )}

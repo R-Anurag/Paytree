@@ -109,6 +109,33 @@ export const MerchantDetailPanel = memo(function MerchantDetailPanel({ merchantI
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [merchant?.apiKey, handleCopyApiKey, refetch, handleExportData, onClose])
 
+  // Calculate volumes using same logic as transaction-volume-chart-new.tsx
+  const volumeMetrics = useMemo(() => {
+    if (!merchant?.transactions) return { totalVolume: 0, monthlyVolume: 0, avgTransaction: 0 }
+    
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+    
+    // Calculate total volume (sum of all baseAmount)
+    const totalVolume = merchant.transactions.reduce((sum, tx) => {
+      const amount = parseFloat(tx.amount.replace('$', '').replace(',', '')) || 0
+      return sum + amount
+    }, 0)
+    
+    // Calculate monthly volume (current month only)
+    const monthlyVolume = merchant.transactions
+      .filter(tx => new Date(tx.date) >= monthStart)
+      .reduce((sum, tx) => {
+        const amount = parseFloat(tx.amount.replace('$', '').replace(',', '')) || 0
+        return sum + amount
+      }, 0)
+    
+    // Calculate average transaction
+    const avgTransaction = merchant.transactions.length > 0 ? totalVolume / merchant.transactions.length : 0
+    
+    return { totalVolume, monthlyVolume, avgTransaction }
+  }, [merchant?.transactions])
+
   const filteredTransactions = useMemo(() => {
     if (!merchant?.transactions) return []
     
@@ -256,15 +283,31 @@ export const MerchantDetailPanel = memo(function MerchantDetailPanel({ merchantI
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <p className="text-xs text-muted-foreground mb-1">Total Volume</p>
-                <p className="text-lg font-semibold text-foreground">{merchant.volume}</p>
+                <p className="text-lg font-semibold text-foreground">
+                  ${volumeMetrics.totalVolume >= 1000000 
+                    ? (volumeMetrics.totalVolume / 1000000).toFixed(1) + 'M'
+                    : volumeMetrics.totalVolume >= 1000
+                    ? (volumeMetrics.totalVolume / 1000).toFixed(0) + 'K'
+                    : volumeMetrics.totalVolume.toFixed(0)
+                  }
+                </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">Monthly Volume</p>
-                <p className="text-lg font-semibold text-foreground">{merchant.monthlyVolume}</p>
+                <p className="text-lg font-semibold text-foreground">
+                  ${volumeMetrics.monthlyVolume >= 1000000 
+                    ? (volumeMetrics.monthlyVolume / 1000000).toFixed(1) + 'M'
+                    : volumeMetrics.monthlyVolume >= 1000
+                    ? (volumeMetrics.monthlyVolume / 1000).toFixed(0) + 'K'
+                    : volumeMetrics.monthlyVolume.toFixed(0)
+                  }
+                </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">Avg Transaction</p>
-                <p className="text-lg font-semibold text-foreground">{merchant.avgTransactionSize}</p>
+                <p className="text-lg font-semibold text-foreground">
+                  ${volumeMetrics.avgTransaction.toFixed(0)}
+                </p>
               </div>
             </div>
             <div className="pt-3 border-t border-border">

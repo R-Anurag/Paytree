@@ -1,5 +1,5 @@
-import Transaction from "../models/transactions.js";
-import User from "../models/user.js";
+import Transaction from "../../express-backend/models/transactions.js";
+import User from "../../express-backend/models/user.js";
 import axios from "axios";
 import crypto from "crypto";
 

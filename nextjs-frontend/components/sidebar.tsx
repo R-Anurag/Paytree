@@ -22,9 +22,11 @@ const navigationItems = [
 ];
 
 const paymentProducts = [
-  { icon: LinkIcon, label: "Payment Links", href: "/payment-links" },
-  { icon: Smartphone, label: "PayTree.me Link", href: "/paytree-me" },
+  { icon: LinkIcon, label: "PayTree Links", href: "/payment-links" },
+  { icon: Smartphone, label: "PayTree.Network/@id", href: "/paytree-me" },
   { icon: QrCode, label: "QR Codes", href: "/qr-codes" },
+  
+  
 ];
 
 export function Sidebar() {

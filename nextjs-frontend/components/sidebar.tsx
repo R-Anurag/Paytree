@@ -18,7 +18,7 @@ import { useRouter, usePathname } from "next/navigation";
 const navigationItems = [
   { icon: LayoutDashboard, label: "Home", href: "/home" },
   { icon: ArrowLeftRight, label: "Transactions", href: "/transactions" },
-  { icon: TrendingUp, label: "Settlements", href: "/settlements" },
+  
 ];
 
 const paymentProducts = [

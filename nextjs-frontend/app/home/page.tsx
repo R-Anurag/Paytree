@@ -160,21 +160,7 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
           </div>
         </Card>
 
-         <Card className="bg-background text-foreground p-4 md:col-span-3 w-full">
-    <div className="flex items-center justify-between flex-wrap gap-2">
-      <div>
-        <div className="text-sm opacity-80">Last settlement</div>
-        <div className="mt-1">
-          <span className="text-xl font-semibold">$ 1.95</span>
-          <span className="ml-2 text-green-600 font-medium">Processed</span>
-          <span className="ml-2 opacity-80">
-            Deposited in your bank account on October 7
-          </span>
-        </div>
-      </div>
-      <Button variant="secondary">View all settlements →</Button>
-    </div>
-  </Card>
+         
       </div>
     </div>
   );

@@ -68,7 +68,7 @@ export default function Dashboard() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const rowsPerPage = 20;
-  const API_BASE = "http://localhost:8080/api";
+  const API_BASE = `${process.env.NEXT_PUBLIC_API_BASE_URL}`;
 
   const fetchTransactions = async () => {
     try {

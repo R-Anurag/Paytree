@@ -244,7 +244,7 @@ export default function TransactionPage() {
     const fetchTransaction = async () => {
       try {
         // setIsLoading(true);
-        const response = await fetch(`http://localhost:8080/api/payIn/${id}`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/payIn/${id}`);
         if (!response.ok) {
           throw new Error('Failed to fetch transaction');
         }

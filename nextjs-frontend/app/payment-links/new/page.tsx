@@ -79,7 +79,7 @@ export default function NewPaymentLinkPage() {
       }
 
       // Call backend API
-      const response = await fetch("http://localhost:8080/api/payIn/", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/payIn/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

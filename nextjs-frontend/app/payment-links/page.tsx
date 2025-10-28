@@ -152,7 +152,7 @@ export default function TransactionsPage() {
       if (toDate) params.append("toDate", toDate);
 
       const response = await fetch(
-        `http://localhost:8080/api/transactions/payment-links?${params.toString()}`
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/transactions/payment-links?${params.toString()}`
       );
       const data: TransactionResponse = await response.json();
 

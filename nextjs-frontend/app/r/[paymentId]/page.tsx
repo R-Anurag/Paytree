@@ -12,7 +12,7 @@ export default function RedirectPaymentPage() {
   useEffect(() => {
     const fetchAndRedirect = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/api/transactions/payment/${paymentId}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/transactions/payment/${paymentId}`);
         const data = await res.json();
         console.log("paymentId:",paymentId);
         console.log("paymenturl:",data);

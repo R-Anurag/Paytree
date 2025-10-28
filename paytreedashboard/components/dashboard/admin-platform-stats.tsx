@@ -269,7 +269,7 @@ export function AdminPlatformStats() {
                       {activity.merchant?.name || 'Unknown Merchant'}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Payment ID: {activity.paymentId}
+                      TYLT Link: {activity.paymentId}    
                     </p>
                   </div>
                 </div>

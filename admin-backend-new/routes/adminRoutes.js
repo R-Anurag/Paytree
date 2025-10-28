@@ -3,6 +3,7 @@ import {
   getAllTransactions,
   getPlatformStats,
   getAllMerchants,
+  getMerchantById,
   toggleMerchantStatus,
   updateTransactionStatus,
   getTransactionDetails,
@@ -21,6 +22,7 @@ router.put('/transactions/:transactionId/status', updateTransactionStatus);
 
 // Merchant management
 router.get('/merchants', getAllMerchants);
+router.get('/merchants/:merchantId', getMerchantById);
 router.put('/merchants/:merchantId/status', toggleMerchantStatus);
 
 // Analytics

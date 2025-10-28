@@ -159,6 +159,85 @@ export const getAllTransactions = async (req, res) => {
   }
 };
 
+// Get merchant by ID
+export const getMerchantById = async (req, res) => {
+  try {
+    const { merchantId } = req.params;
+
+    const merchant = await User.findById(merchantId)
+      .select('name email merchantId username phone createdAt twoStepEnabled')
+      .lean();
+
+    if (!merchant) {
+      return res.status(404).json({
+        success: false,
+        message: 'Merchant not found'
+      });
+    }
+
+    const stats = await Transaction.aggregate([
+      { $match: { merchant: merchant._id } },
+      {
+        $group: {
+          _id: null,
+          totalTransactions: { $sum: 1 },
+          totalVolume: { $sum: { $toDouble: '$baseAmount' } },
+          completedCount: {
+            $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] }
+          },
+          pendingCount: {
+            $sum: { $cond: [{ $eq: ['$status', 'Pending'] }, 1, 0] }
+          },
+          expiredCount: {
+            $sum: { $cond: [{ $eq: ['$status', 'Expired'] }, 1, 0] }
+          }
+        }
+      }
+    ]);
+
+    const recentTransactions = await Transaction.find({ merchant: merchant._id })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select('paymentId baseAmount status createdAt')
+      .lean();
+
+    const merchantData = {
+      id: merchant._id,
+      name: merchant.name,
+      email: merchant.email,
+      status: merchant.twoStepEnabled ? 'active' : 'inactive',
+      kycStatus: 'approved', // Default for now
+      businessType: 'E-Commerce', // Default for now
+      registrationDate: merchant.createdAt?.toISOString().split('T')[0] || '',
+      volume: `$${((stats[0]?.totalVolume || 0) / 1000000).toFixed(1)}M`,
+      monthlyVolume: `$${((stats[0]?.totalVolume || 0) / 12 / 1000).toFixed(0)}K`,
+      avgTransactionSize: `$${((stats[0]?.totalVolume || 0) / (stats[0]?.totalTransactions || 1)).toFixed(0)}`,
+      settlementSchedule: 'Daily',
+      settlementMethod: 'Bank Transfer',
+      apiKey: 'sk_live_' + merchant.merchantId,
+      webhookUrl: `https://api.merchant.com/webhooks/${merchant.merchantId}`,
+      transactions: recentTransactions.map(tx => ({
+        id: tx.paymentId,
+        amount: `$${parseFloat(tx.baseAmount?.toString() || 0).toFixed(2)}`,
+        status: tx.status.toLowerCase(),
+        date: tx.createdAt?.toISOString().split('T')[0] || ''
+      }))
+    };
+
+    res.json({
+      success: true,
+      data: merchantData
+    });
+  } catch (error) {
+    console.error('Error fetching merchant:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch merchant details',
+      error: error.message
+    });
+  }
+};
+
 // Get all merchants
 export const getAllMerchants = async (req, res) => {
   try {

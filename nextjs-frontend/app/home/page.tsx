@@ -28,6 +28,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { useEffect, useState } from "react";
+import { User } from "lucide-react";
 
 export interface BalanceItem {
   currencySymbol: string;
@@ -131,7 +132,7 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
   return (
     <div className="rounded-lg p-6 bg-primary text-primary-foreground">
       <div className="text-center">
-        <h2 className="text-2xl font-semibold">Good evening, Aneesh!</h2>
+        <h2 className="text-2xl font-semibold">hello, username fetched from backend</h2>
         <p className="opacity-90">{today}</p>
       </div>
 

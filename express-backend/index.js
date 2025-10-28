@@ -19,43 +19,86 @@ const PORT = process.env.PORT || 8080;
 const isDev = process.env.NODE_ENV === "development";
 
 const app = express();
-// capture raw body
-app.post("/api/tylt/webhook", express.raw({ type: 'application/json' }), async (req, res) => {
+app.post("/api/tylt/webhook", express.raw({ type: "application/json" }), async (req, res) => {
   try {
-    const rawBody = req.body.toString('utf8');
+    // Step 1: Get raw payload and headers
+    const rawBody = req.body.toString("utf8"); // ✅ correct
     const signatureHeader = req.headers["x-tlp-signature"];
     const secret = process.env.API_SECRET;
 
-    if (!signatureHeader) return res.status(400).send("Missing signature header");
-
-    // Save webhook logs
+    // Step 2: Log the raw payload
     const logsDir = path.join(process.cwd(), "tylt_webhook_logs");
-    if (!fs.existsSync(logsDir)) await fs.promises.mkdir(logsDir, { recursive: true });
-    const logFile = path.join(logsDir, `webhook_${Date.now()}.json`);
-    await fs.promises.writeFile(logFile, rawBody, "utf-8");
+    if (!fs.existsSync(logsDir)) fs.mkdirSync(logsDir, { recursive: true });
 
-    // Compute HMAC signature
+    const logFile = path.join(logsDir, `webhook_${Date.now()}.json`);
+    fs.writeFileSync(logFile, rawBody, "utf-8");
+    console.log(`📄 Saved webhook payload to ${logFile}`);
+
+    // Step 3: Verify webhook signature
     const computedSignature = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
       .digest("hex");
 
     if (signatureHeader !== computedSignature) {
-      console.error("❌ Invalid Tylt webhook signature!");
+      console.error("❌ Invalid Tylt webhook signature detected!");
       return res.status(401).send("Invalid signature");
     }
 
+    // Step 4: Parse JSON manually
     const event = JSON.parse(rawBody);
-    console.log("📦 Verified Tylt Webhook Event:", event);
+    console.log("📦 Tylt Webhook Event:", event);
 
-    // TODO: handle event in DB here
+    // Step 5: Find or create transaction record
+    const existingTransaction = await Transaction.findOne({ orderId: event.orderId });
+
+    if (existingTransaction) {
+      existingTransaction.status = event.status || existingTransaction.status;
+      existingTransaction.settledAmountReceived = event.settledAmountReceived ?? existingTransaction.settledAmountReceived;
+      existingTransaction.settledAmountCredited = event.settledAmountCredited ?? existingTransaction.settledAmountCredited;
+      existingTransaction.isFinal = event.isFinal ?? existingTransaction.isFinal;
+      existingTransaction.isCredited = event.isCredited ?? existingTransaction.isCredited;
+      existingTransaction.updatedAt = new Date(event.updatedAt || Date.now());
+
+      await existingTransaction.save();
+      console.log(`✅ Updated existing transaction: ${event.orderId}`);
+    } else {
+      await Transaction.create({
+        paymentId: `tlp_${event.orderId.slice(0, 8)}`,
+        orderId: event.orderId,
+        merchantOrderId: event.merchantOrderId || "",
+        baseAmount: event.baseAmount,
+        baseCurrency: event.baseCurrency,
+        settledCurrency: event.settledCurrency,
+        settledAmountRequested: event.settledAmountRequested,
+        settledAmountReceived: event.settledAmountReceived || 0,
+        settledAmountCredited: event.settledAmountCredited || 0,
+        commission: event.commission || 0,
+        network: event.network,
+        depositAddress: event.depositAddress,
+        status: event.status || "Pending",
+        paymentURL: event.paymentURL,
+        isFinal: event.isFinal || false,
+        isCredited: event.isCredited || false,
+        customerName: event.customerName || "",
+        comments: event.comments || "",
+        expiresAt: event.expiresAt || null,
+      });
+
+      console.log(`✅ Created new transaction record for ${event.orderId}`);
+    }
+
+    // Step 6: Respond to Tylt
     res.status(200).send("ok");
   } catch (err) {
-    console.error("❌ Webhook error:", err);
-    res.status(500).json({ success: false, message: "Webhook failed", error: err.message });
+    console.error("❌ Webhook error:", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Webhook processing failed",
+      error: err.message,
+    });
   }
 });
-
 app.use(cookieParser());
 // ✅ MongoDB connection
 mongoose

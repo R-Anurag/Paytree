@@ -209,7 +209,7 @@ export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => voi
             <div className="w-8 h-8 bg-sidebar-primary rounded-lg flex items-center justify-center">
               <span className="text-sidebar-primary-foreground font-bold text-sm">PT</span>
             </div>
-            <span className="font-bold text-sidebar-foreground">Pay Trae</span>
+            <span className="font-bold text-sidebar-foreground">PayTree</span>
           </div>
         )}
         <button

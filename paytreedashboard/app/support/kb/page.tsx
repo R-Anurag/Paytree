@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 
 export default function KnowledgeBasePage() {
   const articles = [
-    { id: 1, title: "Getting Started with Pay Trae", category: "Onboarding", views: 1250 },
+    { id: 1, title: "Getting Started with PayTree", category: "Onboarding", views: 1250 },
     { id: 2, title: "API Integration Guide", category: "Development", views: 890 },
     { id: 3, title: "Settlement Process Explained", category: "Settlements", views: 650 },
     { id: 4, title: "Troubleshooting Common Issues", category: "Support", views: 420 },

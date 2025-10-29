@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import Link from "next/link"
 import { Sidebar } from "@/components/sidebar"
 import { Header } from "@/components/header"
@@ -21,48 +21,76 @@ type Row = {
   status: "Failed" | "Captured"
 }
 
-const DEMO: Row[] = [
-  {
-    id: "pay_RPiPxzkQmJWTKZ",
-    amount: 20000,
-    customer: "+91 9535 475154\nvoid@razorpay.com",
-    createdAt: "2025-10-05T13:21:00Z",
-    status: "Failed",
-  },
-  {
-    id: "pay_RP04xxFj6I2g57",
-    amount: 200,
-    customer: "+91 9535 475154\nvoid@razorpay.com",
-    createdAt: "2025-10-04T00:00:00Z",
-    status: "Captured",
-  },
-]
-
 export default function PaytreeMePage() {
   const [status, setStatus] = useState<string>("all")
   const [count, setCount] = useState<number>(25)
   const [filters, setFilters] = useState({ paymentId: "", email: "" })
+  const [username, setUsername] = useState<string>("")
+  const [transactions, setTransactions] = useState<Row[]>([])
+  const [loading, setLoading] = useState(true)
+  const [totalPayments, setTotalPayments] = useState(0)
+  const [totalRevenue, setTotalRevenue] = useState(0)
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch username
+        const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/me`, {
+          credentials: 'include'
+        });
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          if (userData.success && userData.user?.username) {
+            setUsername(userData.user.username);
+          }
+        }
+
+        // Fetch PayTree.me transactions
+        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+        const transRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/paytree-me/transactions`, {
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { 'Authorization': `Bearer ${token}` })
+          }
+        });
+        if (transRes.ok) {
+          const transData = await transRes.json();
+          if (transData.success) {
+            setTransactions(transData.data || []);
+            setTotalPayments(transData.totalPayments || 0);
+            setTotalRevenue(transData.totalRevenue || 0);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filtered = useMemo(() => {
-    return DEMO.filter((r) => {
+    return transactions.filter((r) => {
       if (status !== "all" && r.status.toLowerCase() !== status) return false
       if (filters.paymentId && !r.id.toLowerCase().includes(filters.paymentId.toLowerCase())) return false
       if (filters.email && !r.customer.toLowerCase().includes(filters.email.toLowerCase())) return false
       return true
     }).slice(0, count)
-  }, [status, filters, count])
+  }, [transactions, status, filters, count])
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText("https://paytree.me/@aneeshprabhu")
+      await navigator.clipboard.writeText(`https://paytree.network/@${username}`)
     } catch {}
   }
 
   async function handleShare() {
-    const url = "https://paytree.me/@aneeshprabhu"
+    const url = `https://paytree.network/@${username}`
     if (navigator.share) {
       try {
-        await navigator.share({ title: "PayTree.me", text: "Pay via my PayTree.me link", url })
+        await navigator.share({ title: "PayTree.network", text: "Pay via my PayTree.network link", url })
       } catch {}
     } else {
       await handleCopy()
@@ -111,7 +139,7 @@ export default function PaytreeMePage() {
           </div>
 
           {/* Promo panel */}
-          <PaytreeMeLinkCard username="aneeshprabhu" domain="paytree.me" />
+          <PaytreeMeLinkCard username={username} domain="paytree.network" />
 
           {/* Transactions summary and filters */}
           <Card>
@@ -120,10 +148,10 @@ export default function PaytreeMePage() {
                 <h3 className="text-base font-semibold">Transactions</h3>
                 <div className="flex items-center gap-6 text-muted-foreground">
                   <span>
-                    Total Payments <span className="font-medium text-foreground">0</span>
+                    Total Payments <span className="font-medium text-foreground">{totalPayments}</span>
                   </span>
                   <span>
-                    Total revenue <span className="font-medium text-foreground">$ 2.00</span>
+                    Total revenue <span className="font-medium text-foreground">$ {totalRevenue.toFixed(2)}</span>
                   </span>
                 </div>
               </div>
@@ -202,7 +230,7 @@ export default function PaytreeMePage() {
                     {filtered.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center text-muted-foreground">
-                          No transactions found
+                          {loading ? "Loading transactions..." : "No transactions found"}
                         </TableCell>
                       </TableRow>
                     )}

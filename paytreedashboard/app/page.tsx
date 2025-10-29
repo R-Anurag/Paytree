@@ -1,15 +1,13 @@
 import { DashboardLayout } from "@/components/dashboard/layout"
-import { HeroMetrics } from "@/components/dashboard/hero-metrics"
-import {
-  TransactionVolumeChart,
-  PaymentMethodChart,
-  GeographicDistributionChart,
-} from "@/components/dashboard/analytics-charts"
-import { LiveActivityFeed } from "@/components/dashboard/live-activity-feed"
+import { AdminPlatformStats } from "@/components/dashboard/admin-platform-stats"
+import { TransactionVolumeChart } from "@/components/analytics/transaction-volume-chart-new"
+import { PaymentMethodDistribution } from "@/components/analytics/payment-method-distribution-new"
+import { TransactionProvider } from "@/context/TransactionContext"
 
 export default function DashboardPage() {
   return (
-    <DashboardLayout>
+    <TransactionProvider>
+      <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -18,24 +16,25 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Hero Metrics */}
-        <HeroMetrics />
+        {/* Platform Stats */}
+        <AdminPlatformStats />
 
         {/* Charts and Analytics */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <TransactionVolumeChart />
-          <PaymentMethodChart />
+          <PaymentMethodDistribution />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <GeographicDistributionChart />
+             <GeographicDistributionChart /> 
           </div>
           <div>
             <LiveActivityFeed />
           </div>
-        </div>
+        </div> */}
       </div>
-    </DashboardLayout>
+      </DashboardLayout>
+    </TransactionProvider>
   )
 }

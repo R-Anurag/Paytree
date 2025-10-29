@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated theme for Pay Trae fintech dashboard - dark mode primary with blue accents */
+  /* Updated theme for PayTree fintech dashboard - dark mode primary with blue accents */
   --background: oklch(0.08 0 0);
   --foreground: oklch(0.95 0 0);
   --card: oklch(0.12 0 0);

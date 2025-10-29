@@ -39,10 +39,9 @@ export function TransactionVolumeChart() {
 
 export function PaymentMethodChart() {
   const methods = [
-    { name: "Bitcoin", value: 35, color: "bg-blue-500" },
-    { name: "Ethereum", value: 28, color: "bg-purple-500" },
-    { name: "USDT", value: 22, color: "bg-green-500" },
-    { name: "Other", value: 15, color: "bg-gray-500" },
+    { name: "USDT", value: 35, color: "bg-blue-500" },
+    { name: "USDC", value: 28, color: "bg-purple-500" },
+    { name: "DAI", value: 22, color: "bg-green-500" },
   ]
 
   return (

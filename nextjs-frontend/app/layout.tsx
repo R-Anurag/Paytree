@@ -3,7 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import AuthWatcher from "@/components/AuthWatcher";
+// import AuthWatcher from "@/components/AuthWatcher";
 
 export const metadata: Metadata = {
   title: "Paytree.network",
@@ -18,7 +18,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
-        <AuthWatcher />
+        {/* <AuthWatcher /> */}
         {children}
         <Analytics />
       </body>

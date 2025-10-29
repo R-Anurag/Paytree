@@ -181,7 +181,7 @@ export const paytreeMeCreatePayInRequest = async (req, res) => {
       customerName,
       comments,
       paymentType: "paytree.me",
-      callBackURL: `${process.env.BACKEND_URL}/api/tylt/callback`,
+      callBackURL: `${process.env.BACKEND_URL}/api/tylt/webhook`,
     };
     console.log("✅ PaytreeMe Payload:", payload);
 

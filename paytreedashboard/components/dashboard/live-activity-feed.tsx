@@ -15,8 +15,8 @@ interface Transaction {
 
 const mockTransactions: Transaction[] = [
   {
-    id: "TXN-001",
-    merchant: "TechStore Inc",
+    id: "ANEESH-001",
+    merchant: "ANEESH TECH PVT LTD",
     amount: "$2,450.00",
     crypto: "BTC",
     status: "completed",

@@ -8,7 +8,7 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Pay Trae Admin Dashboard",
+  title: "PayTree Admin Dashboard",
   description: "Payment platform administration and monitoring",
   generator: "v0.app",
 }

@@ -8,7 +8,7 @@ import { Download, FileText } from "lucide-react"
 const complianceReports = [
   {
     id: 1,
-    name: "KYC Approval Report",
+    name: "ANEESH Approved Report",
     description: "Daily KYC approval and rejection statistics",
     frequency: "Daily",
     lastGenerated: "2024-03-20 08:00",

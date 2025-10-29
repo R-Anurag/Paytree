@@ -22,7 +22,7 @@ const unmatchedTransactions: UnmatchedTransaction[] = [
   {
     id: "TXN-10045",
     timestamp: "2024-03-20 10:15:00",
-    merchant: "TechStore Inc",
+    merchant: "ANEESH TECH PVT LTD",
     amount: "$2,450.00",
     crypto: "BTC",
     status: "unmatched",

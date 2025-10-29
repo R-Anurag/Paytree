@@ -23,12 +23,26 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, required: true },
     merchantId: { type: String, required: true },
 
+    // Business Information (Step 2)
+    businessInfo: {
+      businessName: { type: String },
+      businessType: { type: String },
+      address: { type: String },
+      city: { type: String },
+      state: { type: String },
+      pincode: { type: String },
+      gstNumber: { type: String }
+    },
+
+    // Tylt Integration (Step 3)
+    tyltApiKey: { type: String },
+    tyltApiSecret: { type: String },
     tyltWallets: {
       type: [tyltWalletSchema],
-      required: true,
       validate: {
         validator: function (wallets) {
-          if (!wallets || wallets.length !== 4) return false;
+          if (!wallets || wallets.length === 0) return true; // Allow empty during signup
+          if (wallets.length !== 4) return false;
 
           const requiredNetworks = ["TRX", "BSC", "ETH", "MATIC"];
           const networksPresent = wallets.map((w) => w.network);
@@ -63,6 +77,18 @@ const userSchema = new mongoose.Schema(
         message:
           "All 4 Tylt wallet addresses (TRX, BSC, ETH, MATIC) are required and must be valid.",
       },
+    },
+
+    // Signup Progress
+    signupStep: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 3
+    },
+    isSignupComplete: {
+      type: Boolean,
+      default: false
     },
 
     twoStepEnabled: { type: Boolean, default: false },

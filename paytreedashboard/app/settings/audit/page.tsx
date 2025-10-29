@@ -26,7 +26,7 @@ export default function AuditLogsPage() {
       id: "LOG-003",
       user: "support@paytrae.com",
       action: "Merchant Suspended",
-      resource: "Merchant: TechStore Inc",
+      resource: "Merchant: ANEESH TECH PVT LTD",
       timestamp: "2024-03-19 12:00:00",
       status: "Success",
     },

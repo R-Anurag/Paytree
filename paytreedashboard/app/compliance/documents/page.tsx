@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 
 export default function DocumentVerificationPage() {
   const documents = [
-    { id: "DOC-001", merchant: "TechStore Inc", type: "Business License", status: "Verified", date: "2024-03-15" },
+    { id: "DOC-001", merchant: "ANEESH", type: "Business License", status: "Verified", date: "2024-03-15" },
     { id: "DOC-002", merchant: "Digital Services", type: "Tax ID", status: "Pending", date: "2024-03-18" },
     { id: "DOC-003", merchant: "Global Payments", type: "Bank Statement", status: "Rejected", date: "2024-03-10" },
   ]

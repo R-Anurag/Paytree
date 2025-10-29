@@ -8,6 +8,7 @@ import {
   LinkIcon,
   Smartphone,
   QrCode,
+  ShoppingBag,
   Settings,
   LogOut,
 } from "lucide-react";
@@ -18,13 +19,17 @@ import { useRouter, usePathname } from "next/navigation";
 const navigationItems = [
   { icon: LayoutDashboard, label: "Home", href: "/home" },
   { icon: ArrowLeftRight, label: "Transactions", href: "/transactions" },
-  { icon: TrendingUp, label: "Settlements", href: "/settlements" },
+  
 ];
 
 const paymentProducts = [
-  { icon: LinkIcon, label: "Payment Links", href: "/payment-links" },
-  { icon: Smartphone, label: "PayTree.me Link", href: "/paytree-me" },
+  { icon: LinkIcon, label: "PayTree Links", href: "/payment-links" },
+  { icon: Smartphone, label: "PayTree.Network/@id", href: "/paytree-me" },
   { icon: QrCode, label: "QR Codes", href: "/qr-codes" },
+];
+
+const specialProducts = [
+  { icon: ShoppingBag, label: "PayTree Store", href: "/store", isNew: true },
 ];
 
 export function Sidebar() {
@@ -103,6 +108,36 @@ export function Sidebar() {
                   <item.icon className="h-4 w-4" />
                   {item.label}
                 </Button>
+              </Link>
+            ))}
+            
+            {/* Special liquid glass e-commerce option */}
+            {specialProducts.map((item) => (
+              <Link key={item.label} href={item.href}>
+                <div className="relative overflow-hidden rounded-lg">
+                  {/* Liquid glass background */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-800/90 via-blue-900/80 to-purple-900/90 backdrop-blur-sm rounded-lg"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/15 to-cyan-600/20 rounded-lg"></div>
+                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-blue-400/60 to-transparent animate-pulse"></div>
+                  
+                  <Button
+                    variant={isActiveLink(item.href) ? "secondary" : "ghost"}
+                    className={cn(
+                      "w-full justify-start gap-3 relative z-10 border border-blue-500/30 bg-transparent hover:bg-slate-700/50 text-white font-medium shadow-lg",
+                      isActiveLink(item.href)
+                        ? "bg-slate-700/60 text-white"
+                        : "text-white"
+                    )}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    {item.label}
+                    {item.isNew && (
+                      <span className="ml-auto px-2 py-0.5 text-xs bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full font-medium shadow-md">
+                        NEW
+                      </span>
+                    )}
+                  </Button>
+                </div>
               </Link>
             ))}
           </div>

@@ -2,25 +2,65 @@ import Transaction from "../models/transactions.js";
 import User from "../models/user.js";
 import { createPayInRequest } from "../utils/createPayInRequest.js";
 
-// Get PayTree.me transactions for authenticated user
+// Get PayTree.me transactions for authenticated user with server-side filtering
 export const getPaytreeMeTransactions = async (req, res) => {
   try {
     const userId = req.user.id;
-    
-    const transactions = await Transaction.find({ 
-      merchant: userId,
-      paymentType: "paytree.me" 
-    }).sort({ createdAt: -1 });
+    const { status, paymentId, email, limit = 25 } = req.query;
 
-    const totalPayments = transactions.filter(t => t.status === "Completed").length;
-    const totalRevenue = transactions
+    // Build query object
+    const query = {
+      merchant: userId,
+      paymentType: "paytree.me"
+    };
+
+    // Apply status filter
+    if (status && status !== "all") {
+      if (status.toLowerCase() === "captured") {
+        query.status = "Completed";
+      } else if (status.toLowerCase() === "failed") {
+        query.status = "Failed";
+      }
+    }
+
+    // Apply payment ID filter (case-insensitive partial match)
+    if (paymentId) {
+      query.paymentId = { $regex: paymentId, $options: "i" };
+    }
+
+    // Apply email filter (case-insensitive partial match in customer email)
+    if (email) {
+      query.customerEmail = { $regex: email, $options: "i" };
+    }
+
+    // Parse limit
+    const limitNum = Math.max(1, parseInt(limit) || 25);
+
+    // Fetch filtered transactions
+    const transactions = await Transaction.find(query)
+      .sort({ createdAt: -1 })
+      .limit(limitNum);
+
+    console.log("Fetched PayTree.me transactions:", transactions.length);
+
+    // Calculate totals (across all transactions, not just filtered ones)
+    const allTransactionsQuery = {
+      merchant: userId,
+      paymentType: "paytree.me"
+    };
+
+    const allTransactions = await Transaction.find(allTransactionsQuery);
+    
+    const totalPayments = allTransactions.filter(t => t.status === "Completed").length;
+    const totalRevenue = allTransactions
       .filter(t => t.status === "Completed")
       .reduce((sum, t) => sum + parseFloat(t.settledAmountCredited || 0), 0);
 
+    // Format transactions for response
     const formattedTransactions = transactions.map(t => ({
       id: t.paymentId,
       amount: parseFloat(t.baseAmount || 0),
-      customer: `${t.customerPhone || "N/A"}\n${t.customerEmail || "N/A"}`,
+      customer: `${t.customerPhone || "N/A"}\n${t.customerEmail || "N/A"}\n${t.customerName || "N/A"}`,
       createdAt: t.createdAt,
       status: t.status === "Completed" ? "Captured" : "Failed"
     }));

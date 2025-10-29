@@ -15,7 +15,13 @@ export default function ProfilePage() {
     phone: "",
     location: "",
     joinDate: "",
-    role: ""
+    role: "",
+    merchantId: "",
+    username: "",
+    signupStep: 1,
+    isSignupComplete: false,
+    businessInfo: {},
+    tyltWallet: {}
   });
 
   const [isEditing, setIsEditing] = useState(false);
@@ -28,23 +34,27 @@ export default function ProfilePage() {
 
   const fetchUserProfile = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/user/profile`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
-        },
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/me`, {
         credentials: 'include'
       });
       
       const data = await res.json();
       if (res.ok && data.success) {
+        console.log('Fetched user data:', data.user); // Debug log
         setUser({
           name: data.user.name || "",
           email: data.user.email || "",
           phone: data.user.phone || "",
-          location: data.user.location || "",
+          location: (data.user.businessInfo?.city && data.user.businessInfo?.state) ? 
+            data.user.businessInfo.city + ", " + data.user.businessInfo.state : "",
           joinDate: new Date(data.user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-          role: data.user.role || "Merchant"
+          role: "Merchant",
+          merchantId: data.user.merchantId || "",
+          username: data.user.username || "",
+          signupStep: data.user.signupStep || 1,
+          isSignupComplete: data.user.isSignupComplete || false,
+          businessInfo: data.user.businessInfo || {},
+          tyltWallet: data.user.tyltWallet || {}
         });
       }
     } catch (error) {
@@ -108,15 +118,15 @@ export default function ProfilePage() {
           <CardHeader className="text-center pb-6">
             <div className="mx-auto w-24 h-24 bg-gradient-to-br from-white/25 via-blue-500/10 to-white/5 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl mb-4">
               <span className="text-white text-2xl font-medium">
-                {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                {user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
               </span>
             </div>
-            <CardTitle className="text-white text-2xl">{user.name}</CardTitle>
-            <CardDescription className="text-gray-400">{user.role}</CardDescription>
+            <CardTitle className="text-white text-2xl">{user.name || 'Loading...'}</CardTitle>
+            <CardDescription className="text-gray-400">{user.email}</CardDescription>
           </CardHeader>
           
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Personal Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium text-white flex items-center gap-2">
@@ -208,8 +218,61 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <Label className="text-gray-300">Account Type</Label>
-                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">{user.role}</p>
+                    <Label className="text-gray-300">Merchant ID</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">{user.merchantId}</p>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-gray-300">Username</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">@{user.username}</p>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-gray-300">Signup Progress</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">
+                      Step {user.signupStep} of 3 {user.isSignupComplete ? '(Complete)' : '(In Progress)'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Business & Wallet Info */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium text-white flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Business & Wallet
+                </h3>
+                
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-gray-300">Business Name</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">
+                      {user.businessInfo?.businessName || 'Not provided'}
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-gray-300">Business Type</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">
+                      {user.businessInfo?.businessType || 'Not provided'}
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-gray-300">Wallet Network</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10">
+                      {user.tyltWallet?.network || 'Not configured'}
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-gray-300">Wallet Address</Label>
+                    <p className="text-white bg-white/5 p-2 rounded border border-white/10 text-xs font-mono">
+                      {user.tyltWallet?.address ? 
+                        `${user.tyltWallet.address.slice(0, 8)}...${user.tyltWallet.address.slice(-8)}` : 
+                        'Not configured'
+                      }
+                    </p>
                   </div>
                 </div>
               </div>

@@ -9,14 +9,42 @@ import { useState, useEffect } from "react"
 
 export function Header() {
   const router = useRouter()
-  const [user, setUser] = useState({ name: "Alex Newman", email: "alex@paytree.com" })
+  const [user, setUser] = useState({ name: "", email: "" })
+  
+  useEffect(() => {
+    fetchUserData()
+  }, [])
+  
+  const fetchUserData = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/me`, {
+        credentials: 'include'
+      })
+      const data = await res.json()
+      if (res.ok && data.success) {
+        setUser({
+          name: data.user.name || "",
+          email: data.user.email || ""
+        })
+      }
+    } catch (error) {
+      console.error('Failed to fetch user data:', error)
+    }
+  }
   
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase()
   }
   
-  const handleSignOut = () => {
-    localStorage.removeItem('token')
+  const handleSignOut = async () => {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      })
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
     window.location.href = '/login'
   }
   

@@ -48,12 +48,14 @@ export default function MerchantPage({
 
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Merchant not found");
+          console.warn(`Merchant '${cleanUsername}' not found:`, data.message || "Unknown error");
+          setError("not_found");
+          return;
         }
 
         setMerchant(data.merchant);
       } catch (err: any) {
-        console.error("Merchant fetch error:", err);
+        console.warn("Merchant fetch error:", err.message);
         setError("not_found");
       } finally {
         setLoading(false);

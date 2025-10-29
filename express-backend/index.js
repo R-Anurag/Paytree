@@ -10,6 +10,7 @@ import authRoutes from "./routes/auth.js";
 import transactionRoutes from "./routes/transactions.js";
 import payInRoutes from "./routes/payIn.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import storeRoutes from "./routes/store.js";
 import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT middleware
 import Transaction from "./models/transactions.js";
 import fs from "fs";
@@ -44,6 +45,7 @@ app.use("/api/auth", authRoutes); // ✅ fixed route prefix (had .api.auth)
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/payin", payInRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/store", storeRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {

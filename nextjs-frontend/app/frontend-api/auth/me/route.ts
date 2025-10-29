@@ -1,4 +1,4 @@
-// /app/api/auth/me/route.ts
+// /app/frontend-api/auth/me/route.ts
 import { NextResponse, NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 

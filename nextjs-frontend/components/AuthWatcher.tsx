@@ -10,7 +10,7 @@ export default function AuthWatcher() {
   useEffect(() => {
     const verifySession = async () => {
       try {
-        const res = await fetch("/api/auth/me", {
+        const res = await fetch("/frontend-api/auth/me", {
           method: "GET",
           credentials: "include",
         });

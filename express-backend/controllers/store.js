@@ -4,7 +4,7 @@ import Service from "../models/service.js";
 // Get store configuration
 export const getStoreConfig = async (req, res) => {
   try {
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     
     if (!store) {
       return res.status(404).json({
@@ -37,8 +37,16 @@ export const createStoreConfig = async (req, res) => {
   try {
     const { storeName, bio, theme } = req.body;
 
+    // Validate required fields
+    if (!storeName || storeName.trim().length < 3) {
+      return res.status(400).json({
+        success: false,
+        message: "Store name must be at least 3 characters long"
+      });
+    }
+
     // Check if store already exists
-    const existingStore = await Store.findOne({ userId: req.user._id });
+    const existingStore = await Store.findOne({ userId: req.user.id });
     if (existingStore) {
       return res.status(400).json({
         success: false,
@@ -46,10 +54,13 @@ export const createStoreConfig = async (req, res) => {
       });
     }
 
+    console.log('Creating store with userId:', req.user.id);
+    console.log('User object:', req.user);
+    
     const store = new Store({
-      userId: req.user._id,
-      storeName,
-      bio: bio || "",
+      userId: req.user.id,
+      storeName: storeName.trim(),
+      bio: bio?.trim() || "",
       theme: theme || "default"
     });
 
@@ -88,9 +99,23 @@ export const updateStoreConfig = async (req, res) => {
   try {
     const { storeName, bio, theme } = req.body;
 
+    // Validate required fields
+    if (!storeName || storeName.trim().length < 3) {
+      return res.status(400).json({
+        success: false,
+        message: "Store name must be at least 3 characters long"
+      });
+    }
+
+    console.log('Updating store for userId:', req.user.id);
+    
     const store = await Store.findOneAndUpdate(
-      { userId: req.user._id },
-      { storeName, bio, theme },
+      { userId: req.user.id },
+      { 
+        storeName: storeName.trim(), 
+        bio: bio?.trim() || "", 
+        theme: theme || "default" 
+      },
       { new: true, runValidators: true }
     );
 

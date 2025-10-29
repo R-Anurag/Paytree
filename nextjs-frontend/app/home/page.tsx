@@ -64,39 +64,58 @@ const lastWeek = [
 
 export default function HomePage() {
   const [balances, setBalances] = useState<BalanceItem[]>([]);
+  const [username, setUsername] = useState<string>("");
 
   useEffect(() => {
-    async function fetchBalance() {
+    async function fetchData() {
       try {
-        const res = await fetch(
+        const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+        const headers = {
+          "Content-Type": "application/json",
+          ...(token && { "Authorization": `Bearer ${token}` })
+        };
+
+        // Fetch balance
+        const balanceRes = await fetch(
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/merchant/balance`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
+          { method: "GET", headers }
         );
 
-        if (!res.ok) throw new Error("Failed to fetch user balance");
+        if (balanceRes.ok) {
+          const balanceData = await balanceRes.json();
+          if (balanceData.data && Array.isArray(balanceData.data)) {
+            setBalances(balanceData.data);
+          } else if (balanceData.success && Array.isArray(balanceData.balanceData)) {
+            setBalances(balanceData.balanceData);
+          }
+        }
 
-        const data = await res.json();
-
-        // ✅ Adjust to actual API response structure
-        if (data.data && Array.isArray(data.data)) {
-          setBalances(data.data);
-        } else if (data.success && Array.isArray(data.balanceData)) {
-          setBalances(data.balanceData);
-        } else {
-          console.error("Invalid balance data:", data);
+        // Fetch user profile using same endpoint as profile page
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/me`, {
+            credentials: 'include'
+          });
+          
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.user) {
+              const name = data.user.name || data.user.username || 'User';
+              setUsername(name);
+              if (typeof window !== 'undefined') {
+                localStorage.setItem('username', name);
+              }
+            }
+          }
+        } catch (err) {
+          console.log('Failed to fetch user profile:', err);
         }
       } catch (err) {
-        console.error("Error fetching user balance:", err);
-        setBalances([]); // reset to empty if error
+        console.error("Error fetching data:", err);
+        setBalances([]);
       }
     }
 
-    fetchBalance();
+    fetchData();
   }, []);
 
   return (
@@ -106,7 +125,7 @@ export default function HomePage() {
         <Header />
         <main className="flex-1 overflow-y-auto">
           <div className="p-6 space-y-6">
-            <GreetingBanner balances={balances} />
+            <GreetingBanner balances={balances} username={username} />
             <PaymentsOverview />
             <TopInsights />
           </div>
@@ -116,7 +135,7 @@ export default function HomePage() {
   );
 }
 
-function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
+function GreetingBanner({ balances, username }: { balances: BalanceItem[]; username: string }) {
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",
@@ -131,7 +150,7 @@ function GreetingBanner({ balances }: { balances: BalanceItem[] }) {
   return (
     <div className="rounded-lg p-6 bg-primary text-primary-foreground">
       <div className="text-center">
-        <h2 className="text-2xl font-semibold">hello, username fetched from backend</h2>
+        <h2 className="text-2xl font-semibold">Hello, {username || "User"}</h2>
         <p className="opacity-90">{today}</p>
       </div>
 

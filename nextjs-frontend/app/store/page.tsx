@@ -35,6 +35,7 @@ export default function StorePage() {
     theme: "default",
     userId: ""
   });
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAddingService, setIsAddingService] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,8 +48,30 @@ export default function StorePage() {
   });
 
   useEffect(() => {
-    fetchStoreData();
+    fetchUserAndStoreData();
   }, []);
+
+  const fetchUserAndStoreData = async () => {
+    try {
+      // First get current user
+      const userRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/me`, {
+        credentials: 'include'
+      });
+      const userData = await userRes.json();
+      
+      if (userData.success) {
+        setCurrentUser(userData.user);
+        // Set userId in store config
+        setStoreConfig(prev => ({ ...prev, userId: userData.user.username || userData.user._id }));
+      }
+      
+      // Then fetch store data
+      await fetchStoreData();
+    } catch (error) {
+      console.error('Failed to fetch user data:', error);
+      await fetchStoreData();
+    }
+  };
 
   const fetchStoreData = async () => {
     try {
@@ -77,14 +100,36 @@ export default function StorePage() {
   };
 
   const saveStoreConfig = async () => {
+    if (!storeConfig.storeName || storeConfig.storeName.trim().length < 3) {
+      alert('Store name must be at least 3 characters long');
+      return;
+    }
+
     try {
       setSaving(true);
-      const res = await storeApi.updateConfig(storeConfig);
+      
+      // Only send the fields that the backend expects
+      const configData = {
+        storeName: storeConfig.storeName.trim(),
+        bio: storeConfig.bio.trim(),
+        theme: storeConfig.theme
+      };
+      
+      // Try to update first, if fails then create
+      let res = await storeApi.updateConfig(configData);
+      
+      if (!res.success && res.message?.includes('not found')) {
+        // Store doesn't exist, create it
+        res = await storeApi.createConfig(configData);
+      }
       
       if (res.success) {
         alert('Store configuration saved!');
+        // Refresh store data
+        fetchStoreData();
       } else {
-        alert(res.message || 'Failed to save configuration');
+        console.error('Store save error:', res);
+        alert(`Error: ${res.message || 'Failed to save configuration'}`);
       }
     } catch (error) {
       console.error('Failed to save store config:', error);
@@ -148,27 +193,28 @@ export default function StorePage() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-gray-50">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="max-w-6xl mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto">
+          <div className="max-w-5xl mx-auto p-8 space-y-8">
             {/* Header */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold">PayTree Store</h1>
-                <p className="text-muted-foreground">Create your link-tree style e-commerce store</p>
+            <div className="flex items-start justify-between">
+              <div className="space-y-1">
+                <h1 className="text-2xl font-semibold text-gray-900">Store Management</h1>
+                <p className="text-gray-600">Manage your digital storefront and services</p>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="gap-2">
+              <div className="flex gap-3">
+                <Button variant="outline" size="sm" className="gap-2 border-gray-200 hover:bg-gray-50">
                   <Eye className="h-4 w-4" />
-                  Preview Store
+                  Preview
                 </Button>
                 <Button 
-                  className="gap-2"
-                  onClick={() => window.open(`https://store.paytree.network/@${storeConfig.userId}`, '_blank')}
-                  disabled={!storeConfig.userId}
+                  size="sm"
+                  className="gap-2 bg-blue-600 hover:bg-blue-700"
+                  onClick={() => window.open(`http://localhost:3000/store/${currentUser?.username || currentUser?._id}`, '_blank')}
+                  disabled={!currentUser}
                 >
                   <ExternalLink className="h-4 w-4" />
                   Visit Store
@@ -177,95 +223,113 @@ export default function StorePage() {
             </div>
 
             {/* Store Configuration */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="h-5 w-5" />
-                  Store Configuration
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label>Store Name</Label>
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="p-6 border-b border-gray-100">
+                <h2 className="text-lg font-medium text-gray-900">Store Configuration</h2>
+                <p className="text-sm text-gray-600 mt-1">Basic information about your store</p>
+              </div>
+              <div className="p-6 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-gray-700">Store Name</Label>
                     <Input
                       value={storeConfig.storeName}
                       onChange={(e) => setStoreConfig({...storeConfig, storeName: e.target.value})}
                       placeholder="My Awesome Store"
+                      className="border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                     />
                   </div>
-                  <div>
-                    <Label>Store URL</Label>
-                    <div className="flex">
-                      <span className="flex items-center px-3 bg-muted text-sm">store.paytree.network/@</span>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-gray-700">Store URL</Label>
+                    <div className="flex rounded-md border border-gray-200 overflow-hidden">
+                      <span className="flex items-center px-3 bg-gray-50 text-sm text-gray-600 border-r border-gray-200">
+                        localhost:3000/store/
+                      </span>
                       <Input
-                        value={storeConfig.userId}
-                        onChange={(e) => setStoreConfig({...storeConfig, userId: e.target.value})}
-                        placeholder="username"
+                        value={currentUser?.username || currentUser?._id || "loading..."}
+                        readOnly
+                        className="border-0 bg-gray-50 text-gray-600 focus:ring-0"
                       />
                     </div>
+                    <p className="text-xs text-gray-500">Your unique store URL</p>
                   </div>
                 </div>
-                <div>
-                  <Label>Bio/Description</Label>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">Description</Label>
                   <Textarea
                     value={storeConfig.bio}
                     onChange={(e) => setStoreConfig({...storeConfig, bio: e.target.value})}
                     placeholder="Tell your customers about your services..."
                     rows={3}
+                    className="border-gray-200 focus:border-blue-500 focus:ring-blue-500 resize-none"
                   />
                 </div>
-                <div className="flex gap-2">
-                  <Button onClick={saveStoreConfig}>Save Configuration</Button>
-                  <Button variant="outline" className="gap-2">
+                <div className="flex gap-3 pt-2">
+                  <Button 
+                    onClick={saveStoreConfig} 
+                    disabled={saving}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+                  >
+                    {saving ? 'Saving...' : 'Save Changes'}
+                  </Button>
+                  <Button variant="outline" className="gap-2 border-gray-200 hover:bg-gray-50">
                     <Palette className="h-4 w-4" />
-                    Customize Theme
+                    Themes
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Services Management */}
-            <Card>
-              <CardHeader>
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="p-6 border-b border-gray-100">
                 <div className="flex items-center justify-between">
-                  <CardTitle>Services & Products</CardTitle>
-                  <Button onClick={() => setIsAddingService(true)} className="gap-2">
+                  <div>
+                    <h2 className="text-lg font-medium text-gray-900">Services & Products</h2>
+                    <p className="text-sm text-gray-600 mt-1">Manage your offerings</p>
+                  </div>
+                  <Button 
+                    onClick={() => setIsAddingService(true)} 
+                    className="gap-2 bg-blue-600 hover:bg-blue-700"
+                  >
                     <Plus className="h-4 w-4" />
                     Add Service
                   </Button>
                 </div>
-              </CardHeader>
-              <CardContent>
+              </div>
+              <div className="p-6">
                 {/* Add Service Form */}
                 {isAddingService && (
-                  <Card className="mb-4 border-dashed">
-                    <CardContent className="pt-6">
+                  <div className="mb-6 p-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                    <h3 className="text-sm font-medium text-gray-900 mb-4">Add New Service</h3>
+                    <div className="space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label>Service Title</Label>
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium text-gray-700">Service Title</Label>
                           <Input
                             value={newService.title}
                             onChange={(e) => setNewService({...newService, title: e.target.value})}
                             placeholder="Web Development"
+                            className="border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                           />
                         </div>
-                        <div className="flex gap-2">
-                          <div className="flex-1">
-                            <Label>Price</Label>
+                        <div className="flex gap-3">
+                          <div className="flex-1 space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Price</Label>
                             <Input
                               type="number"
                               value={newService.price}
                               onChange={(e) => setNewService({...newService, price: parseFloat(e.target.value)})}
                               placeholder="100"
+                              className="border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                             />
                           </div>
-                          <div>
-                            <Label>Currency</Label>
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Currency</Label>
                             <select
                               value={newService.currency}
                               onChange={(e) => setNewService({...newService, currency: e.target.value})}
-                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2"
+                              className="flex h-10 w-20 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
                             >
                               <option value="USDT">USDT</option>
                               <option value="USDC">USDC</option>
@@ -274,62 +338,76 @@ export default function StorePage() {
                           </div>
                         </div>
                       </div>
-                      <div className="mt-4">
-                        <Label>Description</Label>
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-gray-700">Description</Label>
                         <Textarea
                           value={newService.description}
                           onChange={(e) => setNewService({...newService, description: e.target.value})}
                           placeholder="Describe your service..."
                           rows={2}
+                          className="border-gray-200 focus:border-blue-500 focus:ring-blue-500 resize-none"
                         />
                       </div>
-                      <div className="flex gap-2 mt-4">
-                        <Button onClick={addService}>Add Service</Button>
-                        <Button variant="outline" onClick={() => setIsAddingService(false)}>Cancel</Button>
+                      <div className="flex gap-3 pt-2">
+                        <Button onClick={addService} className="bg-blue-600 hover:bg-blue-700">Add Service</Button>
+                        <Button variant="outline" onClick={() => setIsAddingService(false)} className="border-gray-200 hover:bg-gray-50">Cancel</Button>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 )}
 
                 {/* Services List */}
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {services.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <p>No services added yet. Create your first service to get started!</p>
+                    <div className="text-center py-12">
+                      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Plus className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <p className="text-gray-600 text-sm">No services added yet</p>
+                      <p className="text-gray-500 text-xs mt-1">Create your first service to get started</p>
                     </div>
                   ) : (
                     services.map((service) => (
-                      <Card key={service.id} className="border-l-4 border-l-primary">
-                        <CardContent className="pt-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                              <h3 className="font-semibold">{service.title}</h3>
-                              <p className="text-sm text-muted-foreground">{service.description}</p>
-                              <p className="text-lg font-bold text-primary mt-1">
-                                {service.price} {service.currency}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className={`px-2 py-1 rounded-full text-xs ${
-                                service.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                      <div key={service.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h3 className="font-medium text-gray-900">{service.title}</h3>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                service.isActive 
+                                  ? 'bg-green-100 text-green-700 border border-green-200' 
+                                  : 'bg-gray-100 text-gray-600 border border-gray-200'
                               }`}>
                                 {service.isActive ? 'Active' : 'Inactive'}
                               </span>
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm" onClick={() => deleteService(service.id)}>
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-3">{service.description}</p>
+                            <div className="flex items-center gap-4">
+                              <span className="text-lg font-semibold text-blue-600">
+                                {service.price} {service.currency}
+                              </span>
                             </div>
                           </div>
-                        </CardContent>
-                      </Card>
+                          <div className="flex items-center gap-1 ml-4">
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-200">
+                              <Edit className="h-4 w-4 text-gray-600" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => deleteService(service.id)}
+                              className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     ))
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </main>
       </div>

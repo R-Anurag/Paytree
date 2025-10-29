@@ -4,7 +4,7 @@ import Service from "../models/service.js";
 // Get all services for user's store
 export const getServices = async (req, res) => {
   try {
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     
     if (!store) {
       return res.status(404).json({
@@ -42,7 +42,7 @@ export const addService = async (req, res) => {
   try {
     const { title, description, price, currency } = req.body;
 
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     if (!store) {
       return res.status(404).json({
         success: false,
@@ -103,7 +103,7 @@ export const updateService = async (req, res) => {
     const { id } = req.params;
     const { title, description, price, currency } = req.body;
 
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     if (!store) {
       return res.status(404).json({
         success: false,
@@ -159,7 +159,7 @@ export const deleteService = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     if (!store) {
       return res.status(404).json({
         success: false,
@@ -197,7 +197,7 @@ export const toggleService = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const store = await Store.findOne({ userId: req.user._id });
+    const store = await Store.findOne({ userId: req.user.id });
     if (!store) {
       return res.status(404).json({
         success: false,

@@ -1,5 +1,5 @@
 import express from "express";
-import { authenticateStore } from "../middleware/storeAuth.js";
+import { verifyToken } from "../middleware/verifyToken.js";
 import { 
   getStoreConfig, 
   createStoreConfig, 
@@ -16,7 +16,7 @@ import {
 const router = express.Router();
 
 // Apply authentication middleware
-router.use(authenticateStore);
+router.use(verifyToken);
 
 // Store configuration routes
 router.get("/config", getStoreConfig);

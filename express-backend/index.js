@@ -11,6 +11,7 @@ import transactionRoutes from "./routes/transactions.js";
 import payInRoutes from "./routes/payIn.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import storeRoutes from "./routes/store.js";
+import publicStoreRoutes from "./routes/publicStore.js";
 import { verifyToken } from "./middleware/verifyToken.js"; // if you have JWT middleware
 import Transaction from "./models/transactions.js";
 import fs from "fs";
@@ -46,6 +47,7 @@ app.use("/api/transactions", transactionRoutes);
 app.use("/api/payin", payInRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/store", storeRoutes);
+app.use("/api/public/store", publicStoreRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {

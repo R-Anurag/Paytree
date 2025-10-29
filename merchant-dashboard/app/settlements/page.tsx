@@ -1,5 +1,5 @@
-import SettlementsPage from "@/components/deprecated/settlements-page"
+// import SettlementsPage from "@/components/deprecated/settlements-page"
 
-export default function Page() {
-  return <SettlementsPage />
-}
+// export default function Page() {
+//   return <SettlementsPage />
+// }

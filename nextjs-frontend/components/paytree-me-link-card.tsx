@@ -12,7 +12,7 @@ type Props = {
   domain?: string
 }
 
-export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree.me" }: Props) {
+export function PaytreeMeLinkCard({ username = "", domain = "paytree.network" }: Props) {
   const link = `https://${domain}/@${username}`
   const qrRef = useRef<HTMLDivElement>(null)
   const [showQr, setShowQr] = useState(false)
@@ -29,8 +29,8 @@ export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "paytree.me",
-          text: "Pay via my paytree.me link",
+          title: "paytree.network",
+          text: "Pay via my paytree.network link",
           url: link,
         })
       } else {
@@ -50,7 +50,7 @@ export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
-            title: "paytree.me QR Code",
+            title: "paytree.network QR Code",
             text: "Scan this QR code to pay me",
             files: [file],
           })
@@ -62,7 +62,7 @@ export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree
         const url = URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
-        a.download = "paytree-qr.png"
+        a.download = "paytree-network-qr.png"
         a.click()
         URL.revokeObjectURL(url)
       }
@@ -82,27 +82,27 @@ export function PaytreeMeLinkCard({ username = "aneeshprabhu", domain = "paytree
                 NEW
               </Badge>
               <h2 className="text-xl md:text-2xl font-semibold text-pretty">
-                Get paid instantly with your paytree.me link
+                Get paid instantly with your paytree.network link
               </h2>
             </div>
 
             <p className="text-muted-foreground max-w-2xl">
-              Share your paytree.me link with customers as many times as you need to accept payments
+              Share your paytree.network link with customers as many times as you need to accept payments
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <Input
                 readOnly
-                value={`${domain}/@${username}`}
-                aria-label="Paytree.me link"
+                value={username ? `${domain}/@${username}` : "Loading..."}
+                aria-label="Paytree.network link"
                 className="sm:w-[440px] bg-background"
               />
               <div className="flex gap-3 items-center">
-                <Button variant="secondary" onClick={handleCopy}>
+                <Button variant="secondary" onClick={handleCopy} disabled={!username}>
                   Copy Link
                 </Button>
-                <Button onClick={handleShare}>Share</Button>
-                <Button variant="outline" onClick={() => setShowQr(!showQr)}>
+                <Button onClick={handleShare} disabled={!username}>Share</Button>
+                <Button variant="outline" onClick={() => setShowQr(!showQr)} disabled={!username}>
                   {showQr ? "Hide QR" : "Show QR"}
                 </Button>
               </div>

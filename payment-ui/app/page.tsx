@@ -13,12 +13,18 @@ export default function Page() {
     ["--muted-foreground" as unknown as string]: "oklch(0.45 0 0)",
   } as CSSProperties
 
+  // Get URL parameters for dynamic content
+  const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+  const merchantName = urlParams?.get('merchant') || "MERCHANT"
+  const amount = urlParams?.get('amount') || "5.00"
+  const purpose = urlParams?.get('purpose') || "Payment"
+
   return (
     <main className="min-h-dvh w-full flex items-start justify-center p-4 md:p-8" style={brandTheme}>
       <div className="mx-auto w-full max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <PaymentSummary merchant="ANEESH R PRABHU" purpose="gh" receipt="1234" currency="INR" amountDisplay="₹5.00" />
-          <CheckoutCard name="ANEESH R PRABHU" amount="₹5" defaultCountryCode="+91" />
+          <PaymentSummary merchant={merchantName} purpose={purpose} receipt="1234" currency="USD" amountDisplay={`$${amount}`} />
+          <CheckoutCard name={merchantName} amount={`$${amount}`} defaultCountryCode="+1" />
         </div>
 
         {/* Informational footer */}

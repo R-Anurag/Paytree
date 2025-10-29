@@ -63,7 +63,6 @@ const lastWeek = [
 ];
 
 export default function HomePage() {
-  console.log(document.cookie);
   const [balances, setBalances] = useState<BalanceItem[]>([]);
 
   useEffect(() => {

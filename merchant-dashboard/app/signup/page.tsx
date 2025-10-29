@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import GoogleLoginButton from "@/components/GoogleLoginButton";
 
 export default function Signup() {
   const [step, setStep] = useState(1);
@@ -231,7 +232,6 @@ export default function Signup() {
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
           <div className="absolute -top-10 -right-10 w-20 h-20 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full blur-xl animate-bounce opacity-60" style={{animationDuration: '4s'}}></div>
           
-          const
           {step === 1 ? (
             <form onSubmit={requestOtp} className="space-y-5 relative">
               <div className="space-y-1">
@@ -268,31 +268,6 @@ export default function Signup() {
                   onChange={e => setPassword(e.target.value)}
                   className="block w-full px-4 py-4 bg-gradient-to-r from-white/8 via-blue-500/5 to-white/8 backdrop-blur-sm border border-white/15 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/20 transition-all duration-300 hover:from-white/12 hover:via-blue-500/8 hover:to-white/12"
                 />
-              </div>
-
-              {/* Wallet input */}
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-300 tracking-wide">Wallet Information</label>
-                <div className="space-y-3">
-                  <select
-                    value={walletNetwork}
-                    onChange={(e) => setWalletNetwork(e.target.value)}
-                    className="block w-full px-4 py-4 bg-gradient-to-r from-white/8 via-blue-500/5 to-white/8 backdrop-blur-sm border border-white/15 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/20 transition-all duration-300"
-                  >
-                    <option value="TRX" className="bg-gray-800">TRX (Tron)</option>
-                    <option value="BSC" className="bg-gray-800">BSC (Binance Smart Chain)</option>
-                    <option value="ETH" className="bg-gray-800">ETH (Ethereum)</option>
-                    <option value="MATIC" className="bg-gray-800">MATIC (Polygon)</option>
-                  </select>
-                  <input
-                    type="text"
-                    placeholder={`Enter your ${walletNetwork} wallet address`}
-                    required
-                    value={walletAddress}
-                    onChange={(e) => setWalletAddress(e.target.value)}
-                    className="block w-full px-4 py-4 bg-gradient-to-r from-white/8 via-blue-500/5 to-white/8 backdrop-blur-sm border border-white/15 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/20 transition-all duration-300 hover:from-white/12 hover:via-blue-500/8 hover:to-white/12"
-                  />
-                </div>
               </div>
 
               {/* Phone */}
@@ -352,6 +327,10 @@ export default function Signup() {
                   Skip to Step 2 (Test Account)
                 </button>
               </div>
+              <div className="mt-6 text-center">
+                <p className="text-gray-500 mb-2">or</p>
+                <GoogleLoginButton />
+              </div>
             </form>
           ) : step === 2 ? (
             <form onSubmit={verifyOtp} className="space-y-6 relative">
@@ -399,6 +378,10 @@ export default function Signup() {
                 >
                   Resend OTP
                 </button>
+              </div>
+              <div className="mt-6 text-center">
+                <p className="text-gray-500 mb-2">or</p>
+                <GoogleLoginButton />
               </div>
             </form>
           ) : step === 3 ? (
@@ -483,6 +466,10 @@ export default function Signup() {
               >
                 {loading ? "Saving..." : "Continue to Tylt Integration"}
               </button>
+              <div className="mt-6 text-center">
+                <p className="text-gray-500 mb-2">or</p>
+                <GoogleLoginButton />
+              </div>
             </form>
           ) : (
             <form onSubmit={submitTyltIntegration} className="space-y-5 relative">
@@ -536,6 +523,10 @@ export default function Signup() {
               >
                 {loading ? "Completing Signup..." : "Complete Signup"}
               </button>
+              <div className="mt-6 text-center">
+                <p className="text-gray-500 mb-2">or</p>
+                <GoogleLoginButton />
+              </div>
             </form>
           )}
         </div>
